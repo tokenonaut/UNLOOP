@@ -3,6 +3,7 @@
 .codex/agents/unloop_mapper.toml
 .codex/agents/unloop_verifier.toml
 .gitattributes
+.github/CONTRIBUTING.md
 .gitignore
 AGENTS.md
 CHANGELOG.md
@@ -14,6 +15,7 @@ docs/chatgpt.txt
 docs/research.md
 docs/unloop.txt
 examples/field-guide.md
+lab/README.md
 lab/pairs/README.md
 lab/pairs/compare.py
 lab/pairs/recovery-control.jsonl
@@ -35,6 +37,7 @@ lab/scenarios/README.md
 lab/scenarios/cases.json
 lab/scenarios/recovery.py
 lab/scenarios/show.py
+research/README.md
 research/cognition.md
 research/identity.md
 research/method.md
@@ -47,6 +50,7 @@ site/kit-files.txt
 site/lab.md
 site/style.css
 site/summary.md
+site/unloop.svg
 tests/site.test.cjs
 tests/test_export.py
 tests/test_install.py

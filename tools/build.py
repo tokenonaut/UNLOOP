@@ -37,6 +37,8 @@ def export_sources():
     urls = {}
     for filename in PAPERS + ["SETUP.md", "MAINTAINING.md"]:
         for label, url in re.findall(r"\[([^\]]+)\]\((https://[^)]+)\)", read(filename)):
+            if url.startswith("https://tokenonaut.github.io/UNLOOP/"):
+                continue  # Local project downloads are not external references.
             if url not in urls:
                 urls[url] = [label, set()]
             urls[url][1].add(filename)
@@ -114,7 +116,9 @@ def generate():
                 "[Evaluation](#what-to-measure-before-changing-the-prompt)\n\n")
     add("research.html", article("Research", report.replace("## Findings in brief",
                                      contents + links + "## Findings in brief"), home))
-    add("setup.html", article("Setup", read("SETUP.md"), home))
+    # SETUP.md links from the repository root. Its exported page lives in docs/.
+    setup = read("SETUP.md").replace("](docs/", "](")
+    add("setup.html", article("Setup", setup, home))
     add("example.html", article("Incident guide", read("examples/field-guide.md"), home))
     pilot = read("lab/pilot/README.md").replace("# Pilot results", "### Pilot results")
     add("lab.html", article("Evaluation", read("site/lab.md").replace("@@KIT@@", "[Download the kit](unloop-kit.zip)") + "\n" + pilot, home))

@@ -8,11 +8,15 @@ Edit the ChatGPT base prompt in the marked text block under **Usage** in `README
 
 Edit the core in `AGENTS.md`. Edit the extended playbook in `.agents/skills/unloop/SKILL.md`. Edit roles under `.codex/agents/`. The full orchestration profile is the skill body without its metadata. Each profile is self-contained. Update English copy in `site/` and evidence in `research/`.
 
-The source index deduplicates literal URLs and records the originating chapters. Multiple links, versions and secondary reports may describe a single study. The index is a navigation aid. Count independent experiments from the method sections.
+The source index deduplicates external URLs and records the originating chapters. Multiple links, versions and secondary reports may describe a single study. The index is a navigation aid. Count independent experiments from the method sections.
+
+The GitHub README uses the self-contained vector banner in `site/unloop.svg`. Keep that file in the kit so the offline README can display it. Check the README and any relative links both on GitHub and in a freshly extracted kit.
 
 ## Local verification
 
-The site builder requires Python 3.11+ and Pandoc 3.1 or later. The reference build used Pandoc 3.1.11.1. Rebuild before running export checks. Offline Python tests do not require Pandoc. The optional JavaScript checks use Node.js 20+ and a simulated DOM.
+The site builder requires Python 3.11+ and Pandoc 3.1 or later. The reference build used Pandoc 3.1.11.1. Rebuild before running export checks. Offline Python tests do not require Pandoc. JavaScript tests use Node.js 20+ and a simulated DOM.
+
+The **Checks** workflow verifies the committed checksums and runs both test suites on pull requests and pushes to `main`. It has read-only access. Reproduce the full export locally with the reference Pandoc version before publishing.
 
 ```bash
 python3 tools/build.py
@@ -28,7 +32,7 @@ Inspect the site at [localhost](http://127.0.0.1:8000/). Review the generated fi
 
 1. Verify the destination `tokenonaut/UNLOOP` and review the public contents.
 2. Publish the approved Git history to the selected destination.
-3. In repository Settings, open Pages. Use **Deploy from a branch**. Select `main` and `/docs` for direct publishing. If using the dedicated `gh-pages` branch, publish the contents of `docs/` at its root instead. Select `gh-pages` and `/(root)` in that case.
+3. This repository publishes from `gh-pages` and `/(root)`. Update that branch with the exact contents of the verified `docs/` directory, including `.nojekyll`. Pushing to `main` alone does not update the site.
 4. Inspect the actual site URL returned by GitHub. Test the home page and the direct resources listed below.
 5. Compare downloaded checksums with the reviewed commit. Record the chosen revision for any repeatable experiment.
 

@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a change to an Unloop workflow, prompt, tool or guide.
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Give one synthetic or redacted example of where the current workflow falls short. Omit personal and confidential details.
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: How would you know it works?
+      description: Describe a result you could check and anything that should stay the same.

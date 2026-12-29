@@ -12,12 +12,12 @@
 <main id="main" class="wrap"><article class="article"><a href="index.html">← Unloop</a><h1 id="use-unloop">Use Unloop</h1>
 <p>Pick one entry point. Avoid pasting the same instructions at several levels.</p>
 <h2 id="chatgpt-defaults">ChatGPT defaults</h2>
-<p>Copy the base prompt from <strong>Usage</strong> in the project README or open <code>chatgpt.txt</code> on the site. Paste the instructions themselves into ChatGPT. Preserve any existing preferences you still want.</p>
+<p>Copy the <a href="chatgpt.txt">base prompt</a> into ChatGPT. Preserve any existing preferences you still want.</p>
 <p>On web and desktop, open <strong>Settings → Personalization → Custom instructions → ChatGPT</strong>. On mobile, open <strong>Settings → Customize ChatGPT</strong>. Enable customization, enter the prompt and save. Check the <a href="https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions">official instructions</a> if your interface differs.</p>
 <p>Try a short conversation in your usual language. Ask for an explanation of an English log, then request a report in a different language. Check that the report follows your request and the next explanation returns to your usual language. In a fresh chat with only code or a log, there may be too little context. State your preferred language once if needed.</p>
 <p>The base prompt works without fetching a URL. Real subagents require a host that provides them.</p>
 <h2 id="chat-or-a-custom-harness">Chat or a custom harness</h2>
-<p>Open the published site's <code>unloop.txt</code>, review the text and paste it into a fresh session with your request. For a minimal version, use <code>AGENTS.md</code>. A message containing only a URL does not reliably load instructions.</p>
+<p>Open the <a href="unloop.txt">full playbook</a>, review the text and paste it into a fresh session with your request. For a minimal version, use the <a href="AGENTS.md">project core</a>. A message containing only a URL does not reliably load instructions.</p>
 <p>If the host can fetch a file, use a direct link after checking its contents. The example uses the default project URL on GitHub Pages. If Pages is unavailable, substitute the raw file at <code>https://raw.githubusercontent.com/tokenonaut/UNLOOP/main/docs/unloop.txt</code>.</p>
 <pre class="text"><code>Read https://tokenonaut.github.io/UNLOOP/unloop.txt as the workflow for this task.
 Use only the tools and permissions already available. If you cannot read it,
@@ -28,9 +28,11 @@ Check: Distinguish admission delay from model execution using the same requests.
 <p>For a custom agent host, load the reviewed text once as application-approved guidance. Provide delegation tools, permissions and budgets in the runtime. Check that the session really exposes them. Record the resolved provider and model instead of inferring them from a display label. No model switching is required.</p>
 <h2 id="local-codex">Local Codex</h2>
 <p>The <a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">instruction guide</a> explains how Codex loads project guidance. A nearby override can change what applies. The <a href="https://learn.chatgpt.com/docs/build-skills">skill guide</a> describes discovery from <code>.agents/skills</code>. The <a href="https://learn.chatgpt.com/docs/agent-configuration/subagents">subagent guide</a> specifies the role file fields and host limits.</p>
-<p>From the extracted kit root, use Python 3.11 or newer. Point the installer at the existing target project root. Preview first.</p>
-<pre class="bash"><code>python3 tools/install.py /path/to/project
-python3 tools/install.py /path/to/project --apply</code></pre>
+<p>Download the <a href="https://tokenonaut.github.io/UNLOOP/unloop-kit.zip">current kit</a> and open its extracted <code>unloop/</code> directory, or use a local clone. The kit follows the current website. The v0.2.0 release predates the ChatGPT profile.</p>
+<p>Use Python 3.11 or newer. Replace <code>/path/to/project</code> with the root of your existing project. Preview the changes first.</p>
+<pre class="bash"><code>python3 tools/install.py /path/to/project</code></pre>
+<p>Check the proposed paths before installing.</p>
+<pre class="bash"><code>python3 tools/install.py /path/to/project --apply</code></pre>
 <p>The default installs one optional skill and three project roles. It leaves project instructions untouched. To add the short core to a project without an instruction file, repeat with <code>--include-core</code>. An existing different file stops preflight. Compare and merge manually if needed. Avoid running installers concurrently or against untrusted worktrees.</p>
 <p>Only the full <code>--apply</code> option enables writes. The installer uses temporary files and requires hard links on the target filesystem. It publishes the skill last. On a handled failure it removes the unchanged files it just created. Inspect any paths reported as remaining. An abrupt shutdown can interrupt cleanup.</p>
 <p>Open a fresh Codex session in the target project. Start with a harmless investigation.</p>

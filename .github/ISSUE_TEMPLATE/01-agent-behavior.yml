@@ -1,0 +1,27 @@
+name: Agent behavior
+description: Show where an agent using Unloop made a wrong turn or missed a constraint.
+body:
+  - type: markdown
+    attributes:
+      value: Use a synthetic or redacted example. Omit personal data, credentials, private conversations and raw logs. No new model run is needed.
+  - type: textarea
+    id: task
+    attributes:
+      label: What was the task?
+      description: Include the Unloop profile or scenario, the goal and any limits on actions.
+      placeholder: With the core instructions, locate a telemetry delay using read-only checks.
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: What did the agent do, and what should it have done?
+      description: Summarize the evidence, the next visible action and the task outcome. Mention any hint you gave.
+      placeholder: The trace showed 12 ms in the consumer and 918 ms waiting for export. The agent repeated the trace twice and stopped without checking the exporter.
+    validations:
+      required: true
+  - type: textarea
+    id: control
+    attributes:
+      label: What evidence would change the right next step?
+      placeholder: If the consumer took 918 ms and export took 12 ms, investigating the consumer would make sense.

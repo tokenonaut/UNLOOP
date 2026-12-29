@@ -4,7 +4,7 @@ Pick one entry point. Avoid pasting the same instructions at several levels.
 
 ## ChatGPT defaults
 
-Copy the base prompt from **Usage** in the project README or open `chatgpt.txt` on the site. Paste the instructions themselves into ChatGPT. Preserve any existing preferences you still want.
+Copy the [base prompt](docs/chatgpt.txt) into ChatGPT. Preserve any existing preferences you still want.
 
 On web and desktop, open **Settings → Personalization → Custom instructions → ChatGPT**. On mobile, open **Settings → Customize ChatGPT**. Enable customization, enter the prompt and save. Check the [official instructions](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions) if your interface differs.
 
@@ -14,7 +14,7 @@ The base prompt works without fetching a URL. Real subagents require a host that
 
 ## Chat or a custom harness
 
-Open the published site's `unloop.txt`, review the text and paste it into a fresh session with your request. For a minimal version, use `AGENTS.md`. A message containing only a URL does not reliably load instructions.
+Open the [full playbook](docs/unloop.txt), review the text and paste it into a fresh session with your request. For a minimal version, use the [project core](docs/AGENTS.md). A message containing only a URL does not reliably load instructions.
 
 If the host can fetch a file, use a direct link after checking its contents. The example uses the default project URL on GitHub Pages. If Pages is unavailable, substitute the raw file at `https://raw.githubusercontent.com/tokenonaut/UNLOOP/main/docs/unloop.txt`.
 
@@ -34,10 +34,17 @@ For a custom agent host, load the reviewed text once as application-approved gui
 
 The [instruction guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md) explains how Codex loads project guidance. A nearby override can change what applies. The [skill guide](https://learn.chatgpt.com/docs/build-skills) describes discovery from `.agents/skills`. The [subagent guide](https://learn.chatgpt.com/docs/agent-configuration/subagents) specifies the role file fields and host limits.
 
-From the extracted kit root, use Python 3.11 or newer. Point the installer at the existing target project root. Preview first.
+Download the [current kit](https://tokenonaut.github.io/UNLOOP/unloop-kit.zip) and open its extracted `unloop/` directory, or use a local clone. The kit follows the current website. The v0.2.0 release predates the ChatGPT profile.
+
+Use Python 3.11 or newer. Replace `/path/to/project` with the root of your existing project. Preview the changes first.
 
 ```bash
 python3 tools/install.py /path/to/project
+```
+
+Check the proposed paths before installing.
+
+```bash
 python3 tools/install.py /path/to/project --apply
 ```
 

@@ -1,0 +1,20 @@
+name: Tool or site bug
+description: Report a problem with the installer, review runner, offline lab, website or downloads.
+body:
+  - type: markdown
+    attributes:
+      value: Use sample inputs and redact any error excerpts. Leave out personal data, credentials, private paths and raw logs.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce the problem?
+      description: Give the command or page and the shortest steps. Include the Unloop version and relevant runtime or browser if known.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect, and what happened instead?
+      description: Include a short error message or one check that shows the difference.
+    validations:
+      required: true

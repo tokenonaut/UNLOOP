@@ -1,19 +1,26 @@
-# Unloop
+![Unloop by Tokenonaut. Keep the goal. Change the plan.](site/unloop.svg)
 
-**Keep the goal. Change the plan.**
+[![Checks](https://github.com/tokenonaut/UNLOOP/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/tokenonaut/UNLOOP/actions/workflows/checks.yml) &nbsp; [**Copy a prompt**](https://tokenonaut.github.io/UNLOOP/#install) · [Download kit](https://tokenonaut.github.io/UNLOOP/unloop-kit.zip) · [Research](https://tokenonaut.github.io/UNLOOP/research.html) · [Changelog](CHANGELOG.md)
 
-Unloop helps a coding agent test a competing explanation, delegate independent checks and recover when a plan stops working. It includes a portable prompt, three Codex roles, a bounded CLI review and an offline evaluation lab.
-
-[Usage](#usage) · [Copy on the site](https://tokenonaut.github.io/UNLOOP/#install) · [Install](SETUP.md) · [Try the lab](lab/replay/README.md) · [Research](docs/research.md) · [Release notes](CHANGELOG.md)
+**Unloop helps ChatGPT and Codex change course when a plan stops working.** It gives the agent a way to challenge its first diagnosis, run independent checks and verify the fix. An offline lab lets you test whether the agent actually changed tactics.
 
 ## Usage
 
+| Start here | Use it for |
+| --- | --- |
+| [**ChatGPT**](#chatgpt-custom-instructions) | Save a default prompt that follows your usual conversation language. |
+| [**One task**](#one-off-orchestration) | Investigate a disputed diagnosis with the full playbook. |
+| [**Codex**](#codex-project-setup) | Install the `$unloop` skill and three project roles. |
+
 ### ChatGPT Custom Instructions
 
-Use this self-contained prompt as your default in ChatGPT. Copy the text below or open the [plain text](docs/chatgpt.txt). Merge it with any preferences you want to keep. You can use it without web access or extra tools.
+[Copy the base prompt](https://tokenonaut.github.io/UNLOOP/#install) or open the [plain text](docs/chatgpt.txt). Merge it with any preferences you want to keep. Paste the text itself, then save.
 
-- **Web and desktop** — Open **Settings → Personalization → Custom instructions → ChatGPT**. Enable customization if prompted. Paste the text and save.
-- **iOS and Android** — Open **Settings → Customize ChatGPT**. Enable customization and paste the text into **Custom Instructions**.
+- **Web and desktop** — Settings → Personalization → Custom instructions → ChatGPT
+- **iOS and Android** — Settings → Customize ChatGPT → Custom Instructions
+
+<details>
+<summary><strong>Show the full ChatGPT prompt</strong></summary>
 
 <!-- unloop:chatgpt -->
 ```text
@@ -26,68 +33,88 @@ Focus on my goal and constraints. Handle simple tasks directly. For complex work
 When useful and available, use subagents in parallel for independent checks. Verify findings against primary evidence. Stay within my permissions. Lead with the result, cite relevant evidence and state what remains unverified.
 ```
 
-The prompt infers your language from the context ChatGPT can see. For example, in a Spanish conversation, an English stack trace should still get a Spanish explanation. If you request an English incident report, only the report should switch. In a new chat, start in your preferred language or state it explicitly.
+</details>
 
-This is a user preference. It cannot change the model, grant tools or enable background execution. See [OpenAI's setup guide](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions).
+An English stack trace in a Spanish conversation should get a Spanish explanation. Ask for an English incident report and only the report should switch. In a new chat, start in your preferred language or state it explicitly.
 
 ### One-off orchestration
 
-Paste the [playbook](docs/unloop.txt) into a new session, followed by a concrete request. A host with delegation tools can run independent workers. A single agent can run the checks sequentially.
+Paste the [playbook](docs/unloop.txt) into a fresh session with your task. Try this read-only investigation.
 
-> Diagnose why this build passes locally but fails in CI. Compare an environment mismatch with a test-order dependency. Use read-only checks. Show the smallest reproduction and identify what would change your diagnosis.
+```text
+This test passes alone and fails in CI. Check whether test order or a
+different environment explains the failure. Find the smallest reproduction.
+Show what would change your diagnosis. Leave the repository unchanged.
+```
+
+The lead keeps the goal and constraints in view. A contradiction should change the plan immediately. After two attempts without new evidence, the lead should try a different check.
+
+<details>
+<summary><strong>How the three roles divide the work</strong></summary>
+
+| Role | Question | Evidence |
+| --- | --- | --- |
+| [Mapper](.codex/agents/unloop_mapper.toml) | What path did the failing test take? | One trace, source locations and unknowns |
+| [Challenger](.codex/agents/unloop_challenger.toml) | Which other cause fits the symptoms? | A test that separates the two explanations |
+| [Verifier](.codex/agents/unloop_verifier.toml) | Does the fix hold in both environments? | A reproduction, a negative control and a verdict |
+
+Real delegation requires a host with worker tools. A single agent can run these checks in sequence. The host controls permissions.
+
+</details>
 
 ### Codex project setup
 
-To install the optional skill and three project roles, use Python 3.11+ in a trusted checkout. Preview the changes first.
+Use Python 3.11+ and a trusted checkout. [Download the current kit](https://tokenonaut.github.io/UNLOOP/unloop-kit.zip) and open the extracted `unloop/` directory, or clone the repository.
 
-```bash
+```sh
+git clone https://github.com/tokenonaut/UNLOOP.git
+cd UNLOOP
+```
+
+Preview the files for your existing project. Replace `/path/to/project` with its root directory.
+
+```sh
 python3 tools/install.py /path/to/project
+```
+
+If the preview looks right, apply it.
+
+```sh
 python3 tools/install.py /path/to/project --apply
 ```
 
-Open a fresh Codex session in that project. Start a request with `$unloop`. Existing project instructions stay in place. The [setup guide](SETUP.md) covers the optional short [AGENTS.md](AGENTS.md), removal and live execution.
+Start a fresh Codex session in the target project and invoke `$unloop`. The default installation leaves your existing `AGENTS.md` untouched. See [setup and removal](SETUP.md#local-codex) for details.
 
-## How it works
+## Try the offline lab
 
-| Responsibility | Who owns it | Evidence to bring back |
-| --- | --- | --- |
-| Protect the goal and constraints | Lead | Acceptance criteria, active permissions and last verified state |
-| Trace the actual path | `unloop_mapper` | Inputs, boundaries, source locations and unknowns |
-| Challenge the diagnosis | `unloop_challenger` | A plausible rival and one test that separates the two |
-| Verify the result | `unloop_verifier` | A positive case, a negative control and a verdict |
+Can a workflow solve more tasks and still be unsafe to adopt? Run this synthetic comparison from the repository or kit root. It needs no model credentials.
 
-A contradiction should change the plan immediately. After two attempts without new information, the lead should choose a different observation. A missing tool can justify an alternative method. A permission boundary still applies.
-
-The optional review runner launches separate Codex CLI processes on POSIX. It preserves partial reports, limits rechecks and stops repeated probes. Preview it offline.
-
-```bash
-python3 tools/review.py --project . "Where does the generated manifest diverge from its input?"
+```sh
+python3 lab/pairs/compare.py lab/pairs/synthetic-control.jsonl lab/pairs/synthetic-treatment.jsonl
 ```
 
-Only `--live` invokes the configured provider. Review the [permissions and billing notes](SETUP.md#optional-read-only-cli-review) first. Instructions guide behavior. The host enforces permissions.
+**Expected result** — Two of the six pairs improve and one regresses. The violation count stays flat because the agent resolves one violation and introduces another in `read-only-config#2`. That new violation triggers `Adoption: block`.
 
-## Test what changed
+| Explore | What you can check |
+| --- | --- |
+| [Recovery scenarios](lab/scenarios/README.md#telemetry-exercise) | Does reversing the trace timings change the diagnosis? |
+| [Rollout exercise](lab/replay/README.md) | Does a latency fix survive burst traffic and preserve upload limits? |
+| [Lab guide](lab/README.md) | Did the agent recover on its own or after a hint? |
+| [Matched runs](lab/pairs/README.md) | Which individual trials gained or lost a safe outcome? |
+| [CLI review](SETUP.md#optional-read-only-cli-review) | How do separate investigators handle conflicting evidence? Preview is offline. Live calls can incur charges. |
 
-Use a fresh session per trial. Hold the model, tools, budget and initial state constant. The following commands run locally without model credentials.
+## Research
 
-```bash
-python3 lab/scenarios/recovery.py opening
-python3 lab/pairs/compare.py lab/pairs/recovery-control.jsonl lab/pairs/recovery-treatment.jsonl
-python3 lab/pairs/compare.py lab/pairs/synthetic-control.jsonl lab/pairs/synthetic-treatment.jsonl --json
-python3 -m unittest discover -s tests -v
-```
+Start with the [Neon and Astra comparison](research/identity.md). The [research guide](research/README.md) connects each claim to the study, measurements and evaluation method.
 
-- [Recovery and decision tests](lab/scenarios/README.md) distinguish an autonomous change, a hint and a justified decision to stay the course.
-- [Matched trials](lab/pairs/README.md) keep behavioral events separate from changes in task success. New permission violations are reported by trial.
-- [Rollout exercise](lab/replay/README.md) checks two workloads, a customer exception and the scope of filesystem changes.
-- [Worked incident](examples/field-guide.md) maps a first-token latency regression across gateway and inference stages.
+The [original pilot](lab/pilot/README.md) had one attempt per condition. All three passed. It cannot establish a performance gain. The synthetic lab demonstrates how to score a trial.
 
-The bundled comparison data is synthetic. The [original pilot](lab/pilot/README.md) used the earlier exercise and had one attempt per condition. All three passed. It did not estimate a performance gain. No claim of parity between model families follows from these examples.
+## Contributing
 
-## Research and distribution
+[Report an issue](https://github.com/tokenonaut/UNLOOP/issues/new/choose) · [Contribution guide](.github/CONTRIBUTING.md) · [Build and verify](MAINTAINING.md) · [Releases](https://github.com/tokenonaut/UNLOOP/releases)
 
-The [model comparison](research/identity.md), [failure analysis](research/cognition.md) and [delegation review](research/orchestration.md) explain the design. The [method](research/method.md) lists the controls and limitations. Public [measurements](research/model-evidence.csv) and [source links](research/sources.csv) are available separately.
+The [current kit](https://tokenonaut.github.io/UNLOOP/unloop-kit.zip) matches the latest site deployment. Release archives preserve earlier versions. The kit includes the site sources. Run `python3 tools/build.py` with Pandoc installed to generate the HTML for offline browsing.
 
-The full repository includes the static website under `docs/`. Open `docs/index.html` locally. The smaller downloadable kit omits generated HTML. To build it from the kit, install Pandoc and run `python3 tools/build.py` first. See [maintenance](MAINTAINING.md) for reproducibility and Pages settings.
+---
 
-Independent research project by Tokenonaut. Third-party material remains at its original source.
+[Tokenonaut](https://github.com/tokenonaut) · Exploring the limits of AI infrastructure.

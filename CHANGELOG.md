@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Add a ChatGPT base prompt under **Usage** and on GitHub Pages. It adapts the reply language to the conversation and respects separate language requirements for deliverables.
+- Add a quick start, a reproducible offline example and direct links to each instruction profile. Separate the installation preview from the write step.
+- Run read-only checks on pushes to `main` and pull requests. Add forms for behavior reports, tool bugs and feature requests.
+- Add guides to the offline lab and research data. Retire the one-time publishing workflow for v0.2.0.
 
 ## v0.2.0 · 29 December 2026
 

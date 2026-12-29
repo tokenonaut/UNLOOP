@@ -3,3 +3,5 @@
 *.png binary
 *.jpg binary
 *.woff2 binary
+docs/** linguist-generated=true
+research/sources.csv linguist-generated=true

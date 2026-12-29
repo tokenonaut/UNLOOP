@@ -163,6 +163,14 @@ class ExportTests(unittest.TestCase):
                 continue
             for href in re.findall(r"\[[^\]]+\]\(([^)]+)\)", p.read_text()):
                 url = urlsplit(href)
-                if not url.scheme and url.path:
-                    base = DOCS if p.parent == ROOT / "site" else p.parent
-                    self.assertTrue((base / url.path).exists(), (p, href))
+                if url.scheme:
+                    continue
+                base = DOCS if p.parent == ROOT / "site" else p.parent
+                target = base / url.path if url.path else p
+                self.assertTrue(target.exists(), (p, href))
+                if url.fragment and target.suffix == ".md":
+                    # The linked headings in this project use plain text and unique names.
+                    headings = re.findall(r"^#{1,6} +(.+)$", target.read_text(), re.M)
+                    anchors = {re.sub(r"[^\w -]", "", h.lower().strip()).replace(" ", "-")
+                               for h in headings}
+                    self.assertIn(url.fragment, anchors, (p, href))
