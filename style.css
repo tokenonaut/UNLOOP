@@ -43,12 +43,12 @@ p{margin:0 0 1.2em;max-width:70ch}
 .bad span{color:#ffb397}figcaption{margin-top:22px}
 .block{border-top:1px solid var(--rule);padding:75px 0;align-items:start;grid-template-columns:24% minmax(0,1fr)}
 .eyebrow{padding-top:10px}
-.switch{gap:5px;margin:26px 0 12px}
+.switch{flex-wrap:wrap;gap:5px;margin:26px 0 12px}
 button{color:var(--green);font:600 14px/1.4 system-ui;background:transparent;border:0;border-radius:5px;padding:10px 14px;cursor:pointer}
 button[aria-pressed=true]{background:#daeade;color:var(--ink)}
 button:hover{background:#e8ede8}
 .snippet,.plot{border:1px solid var(--rule);border-radius:10px;background:#fff}
-.tools{padding:10px 18px;background:#f1f3ed;border-radius:10px 10px 0 0}
+.tools{flex-wrap:wrap;gap:5px;padding:10px 18px;background:#f1f3ed;border-radius:10px 10px 0 0}
 #copy{border:1px solid var(--rule);background:white}
 #copy:hover{border-color:var(--green)}
 pre,code{font:14px/1.55 var(--mono)}

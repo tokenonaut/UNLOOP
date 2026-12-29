@@ -39,6 +39,7 @@ earlier GPT-6 Astra guidance,developers.openai.com,https://developers.openai.com
 GitHub Pages configuration,docs.github.com,https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site,MAINTAINING.md,2026-12-29
 subagent subsystem,github.com,https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/subagent.md,research/identity.md,2026-12-29
 configurable providers,github.com,https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/providers.md,research/identity.md,2026-12-29
+official instructions,help.openai.com,https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions,SETUP.md,2026-12-30
 instruction guide,learn.chatgpt.com,https://learn.chatgpt.com/docs/agent-configuration/agents-md,SETUP.md,2026-12-29
 OpenAI’s subagent documentation,learn.chatgpt.com,https://learn.chatgpt.com/docs/agent-configuration/subagents,SETUP.md | research/orchestration.md,2026-12-29
 skill guide,learn.chatgpt.com,https://learn.chatgpt.com/docs/build-skills,SETUP.md,2026-12-29
