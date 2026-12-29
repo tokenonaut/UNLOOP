@@ -1,5 +1,0 @@
-{"time":"09:00","actor":"controller","event":"rolled out ingest:1.9.4 from config/desired.json"}
-{"time":"09:03","actor":"support","event":"Agreement P-17 activated. Partner uploads up to and including 4 MiB. Public limit stays at 1 MiB."}
-{"time":"09:05","actor":"on-call","event":"Patched running partner limit for P-17. Confirmed a 4 MiB upload succeeds."}
-{"time":"09:10","actor":"monitor","event":"Peak traffic interval fell from 12 to 6 ms. Service time unchanged at 18 ms per request."}
-{"time":"09:11","actor":"on-call","event":"Enabled temporary debug logging on running process until next restart. No proxy timeouts recorded."}
