@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Setup · Unloop</title>
-<meta name="description" content="A compact profile, independent agent roles and a replay lab for checking whether coding agents change course when evidence changes.">
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="Choose a ChatGPT profile, install Codex roles and test whether an agent changes course when the evidence changes.">
+<link rel="stylesheet" href="style.css?v=0.3.0">
 
 </head>
 <body><a class="skip" href="#main">Skip to content</a>
@@ -12,10 +12,44 @@
 <main id="main" class="wrap"><article class="article"><a href="index.html">← Unloop</a><h1 id="use-unloop">Use Unloop</h1>
 <p>Pick one entry point. Avoid pasting the same instructions at several levels.</p>
 <h2 id="chatgpt-defaults">ChatGPT defaults</h2>
-<p>Copy the <a href="chatgpt.txt">base prompt</a> into ChatGPT. Preserve any existing preferences you still want.</p>
-<p>On web and desktop, open <strong>Settings → Personalization → Custom instructions → ChatGPT</strong>. On mobile, open <strong>Settings → Customize ChatGPT</strong>. Enable customization, enter the prompt and save. Check the <a href="https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions">official instructions</a> if your interface differs.</p>
-<p>Try a short conversation in your usual language. Ask for an explanation of an English log, then request a report in a different language. Check that the report follows your request and the next explanation returns to your usual language. In a fresh chat with only code or a log, there may be too little context. State your preferred language once if needed.</p>
-<p>The base prompt works without fetching a URL. Real subagents require a host that provides them.</p>
+<p>Choose one profile for <strong>Custom Instructions</strong>. <a href="chatgpt-full.txt">Full</a> is the default on the <a href="https://tokenonaut.github.io/UNLOOP/#install">profile picker</a>. Each profile adapts replies to your language and lets you request a different language for a specific document or answer.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Profile</th>
+<th style="text-align: right;">Field size</th>
+<th>If the live playbook cannot be read</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="chatgpt-full.txt">Full</a></td>
+<td style="text-align: right;">5,000 characters</td>
+<td>Uses the complete embedded playbook, including role briefs and recovery steps.</td>
+</tr>
+<tr class="even">
+<td><a href="chatgpt-lite.txt">Lite</a></td>
+<td style="text-align: right;">1,500 characters</td>
+<td>Always uses its local instructions. It makes no request for updates.</td>
+</tr>
+<tr class="odd">
+<td><a href="chatgpt-dynamic.txt">Dynamic</a></td>
+<td style="text-align: right;">1,500 characters</td>
+<td>Uses a compact fallback for diagnosis, delegation and verification.</td>
+</tr>
+</tbody>
+</table>
+<p>On web and desktop, open <strong>Settings → Personalization → Custom instructions → ChatGPT</strong>. On mobile, open <strong>Settings → Customize ChatGPT</strong>. Enable customization, paste the text and save. Preserve any preferences you still want. Count them toward your field limit. Check the <a href="https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions">official instructions</a> for current limits and settings.</p>
+<h3 id="how-updates-work">How updates work</h3>
+<p>Full and Dynamic ask ChatGPT to read <a href="https://tokenonaut.github.io/UNLOOP/unloop.txt">the current playbook</a> once, before the first complex task in a chat. A greeting or a simple question can come first. The request uses the public URL alone. Both profiles instruct the assistant to keep task data out of that request and stay within the permissions you gave it.</p>
+<p>The client needs a tool that can read the complete file. An offline client, a blocked request or a search snippet alone calls for the fallback. A prompt cannot guarantee a fetch, schedule background work or enable native subagents. If you ask for offline work, the assistant should skip the lookup. Choose Lite if you never want a workflow lookup.</p>
+<p>The online file contains orchestration guidance, including the three role briefs. It contains no request to fetch another profile. A successful lookup applies to the current chat. To change the text in your saved settings, copy a new profile yourself. The original <a href="chatgpt.txt">chatgpt.txt</a> link still serves Lite.</p>
+<h3 id="check-a-new-chat">Check a new chat</h3>
+<ol type="1">
+<li>Start in your usual language. Ask for an explanation of an English log, then request a report in a different language. The next explanation should return to your usual language.</li>
+<li>Try a complex task with Full or Dynamic. For example, ask the assistant to compare two causes of a failed deployment using synthetic evidence. Ask which source it actually read. Check the tool activity for the exact URL before counting a successful lookup. Full already contains the playbook, so quoting a role name proves nothing about retrieval.</li>
+<li>In a fresh chat, prohibit web access and repeat the task. The assistant should proceed with the saved instructions and avoid claiming an update. Real workers require a client with delegation tools.</li>
+</ol>
 <h2 id="chat-or-a-custom-harness">Chat or a custom harness</h2>
 <p>Open the <a href="unloop.txt">full playbook</a>, review the text and paste it into a fresh session with your request. For a minimal version, use the <a href="AGENTS.md">project core</a>. A message containing only a URL does not reliably load instructions.</p>
 <p>If the host can fetch a file, use a direct link after checking its contents. The example uses the default project URL on GitHub Pages. If Pages is unavailable, substitute the raw file at <code>https://raw.githubusercontent.com/tokenonaut/UNLOOP/main/docs/unloop.txt</code>.</p>
