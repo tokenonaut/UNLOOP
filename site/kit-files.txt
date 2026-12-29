@@ -11,6 +11,9 @@ MAINTAINING.md
 README.md
 SETUP.md
 docs/AGENTS.md
+docs/chatgpt-dynamic.txt
+docs/chatgpt-full.txt
+docs/chatgpt-lite.txt
 docs/chatgpt.txt
 docs/research.md
 docs/unloop.txt

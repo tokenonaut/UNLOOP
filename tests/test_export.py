@@ -9,9 +9,18 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, urljoin
 
-from tools.build import ROOT, SKILL, chatgpt_prompt, export_sources
+from tools.build import ROOT, SKILL, chatgpt_profiles, chatgpt_prompt, export_sources
 
 DOCS = ROOT / "docs"
+LIMITS = {"full": 5000, "lite": 1500, "dynamic": 1500}
+PROFILES = {name: f"chatgpt-{name}.txt" for name in LIMITS}
+PROFILES.update(deep="unloop.txt", core="AGENTS.md")
+PLAYBOOK_URL = "https://tokenonaut.github.io/UNLOOP/unloop.txt"
+
+
+def markdown_prose(text):
+    """Mask fenced examples without moving the real headings in the source."""
+    return re.sub(r"^```[^\n]*\n.*?^```[ \t]*$", lambda m: " " * len(m[0]), text, flags=re.M | re.S)
 
 
 class Links(HTMLParser):
@@ -36,21 +45,52 @@ class Links(HTMLParser):
 
 
 class SourceTests(unittest.TestCase):
-    def test_chatgpt_usage_matches_download(self):
+    def test_chatgpt_usage_matches_downloads(self):
         readme = (ROOT / "README.md").read_text()
-        usage = readme.split("\n## Usage\n", 1)[1].split("\n## ", 1)[0]
-        prompt = chatgpt_prompt(usage)
-        self.assertEqual(prompt, (DOCS / "chatgpt.txt").read_text())
-        self.assertEqual(prompt, chatgpt_prompt(readme))
-        self.assertLessEqual(len(prompt), 1500)
-        self.assertNotIn("https://", prompt)
+        section = re.search(r"^## Usage\n.*?(?=^## |\Z)", markdown_prose(readme), re.M | re.S)
+        self.assertIsNotNone(section)
+        usage = readme[section.start():section.end()]
+        for profile, limit in LIMITS.items():
+            with self.subTest(profile=profile):
+                prompt = chatgpt_prompt(usage, profile)
+                self.assertEqual(prompt, chatgpt_prompt(readme, profile))
+                self.assertEqual(prompt.encode(), (DOCS / PROFILES[profile]).read_bytes())
+                self.assertLessEqual(len(prompt), limit)
+                self.assertLessEqual(len(prompt.replace("\n", "\r\n")), limit)
+                picker = f"https://tokenonaut.github.io/UNLOOP/?profile={profile}#install"
+                row = next(line for line in usage.splitlines() if picker in line)
+                self.assertIn(f"| {len(prompt):,} |", row)
+                self.assertIn(f"(docs/{PROFILES[profile]})", row)
+
+    def test_chatgpt_playbook_and_update_links(self):
+        full = (DOCS / PROFILES["full"]).read_text()
+        self.assertTrue(full.endswith((DOCS / "unloop.txt").read_text()))
+        for profile in ("full", "dynamic"):
+            prompt = (DOCS / PROFILES[profile]).read_text()
+            self.assertEqual(re.findall(r"https?://\S+", prompt, re.I), [PLAYBOOK_URL], profile)
+        lite = (DOCS / PROFILES["lite"]).read_bytes()
+        self.assertNotRegex(lite.decode(), r"(?i)https?://")
+        self.assertEqual(lite, (DOCS / "chatgpt.txt").read_bytes())
+
+    def test_build_rejects_stale_playbook_and_unexpected_urls(self):
+        readme = (ROOT / "README.md").read_text()
+        playbook = (DOCS / "unloop.txt").read_text()
+        chatgpt_profiles(readme, playbook)
+        with self.assertRaisesRegex(ValueError, "exact playbook"):
+            chatgpt_profiles(readme, playbook + "Change the workflow.\n")
+        for replacement in ("", PLAYBOOK_URL + " HTTPS://example.org/", PLAYBOOK_URL + "?data=1"):
+            with self.subTest(replacement=replacement), self.assertRaisesRegex(ValueError, "workflow links"):
+                chatgpt_profiles(readme.replace(PLAYBOOK_URL, replacement), playbook)
 
     def test_chatgpt_prompt_boundaries(self):
-        block = "<!-- unloop:chatgpt -->\n```text\n{}\n```\n"
-        self.assertEqual(len(chatgpt_prompt(block.format("x" * 1499))), 1500)
-        for invalid in ("", block.format("   "), block.format("x" * 1500), block.format("x") * 2):
-            with self.assertRaises(ValueError):
-                chatgpt_prompt(invalid)
+        for profile, limit in LIMITS.items():
+            with self.subTest(profile=profile):
+                block = f"<!-- unloop:{profile} -->\n```text\n{{}}\n```\n"
+                at_limit = "x" * (limit - 1)
+                self.assertEqual(chatgpt_prompt(block.format(at_limit), profile), at_limit + "\n")
+                for invalid in ("", block.format("   "), block.format(at_limit + "x"), block.format("x") * 2):
+                    with self.assertRaises(ValueError):
+                        chatgpt_prompt(invalid, profile)
 
     def test_metrics_and_urls(self):
         with (ROOT / "research/model-evidence.csv").open() as source:
@@ -107,22 +147,26 @@ class ExportTests(unittest.TestCase):
 
     def test_text_to_copy(self):
         markup = (DOCS / 'index.html').read_text()
-        for key, file in [('chatgpt', 'chatgpt.txt'), ('core', 'AGENTS.md'), ('deep', 'unloop.txt')]:
-            pane = re.search(f'<pre id="{key}"[^>]*>(.*?)</pre>', markup, re.S)
+        for key, file in PROFILES.items():
+            pane = re.search(f'<pre [^>]*id="{key}"[^>]*>(.*?)</pre>', markup, re.S)
             self.assertIsNotNone(pane)
             self.assertEqual(html.unescape(pane.group(1)), (DOCS / file).read_text())
 
-    def test_chatgpt_is_default_with_or_without_javascript(self):
+    def test_full_is_default_without_javascript(self):
         page = Links()
-        page.feed((DOCS / "index.html").read_text())
-        self.assertEqual(page.by_id["raw"]["href"], "chatgpt.txt")
+        markup = (DOCS / "index.html").read_text()
+        page.feed(markup)
+        self.assertEqual(page.by_id["raw"]["href"], PROFILES["full"])
         self.assertEqual([(b["data-mode"], b["data-file"]) for b in page.profiles],
-                         [("chatgpt", "chatgpt.txt"), ("deep", "unloop.txt"), ("core", "AGENTS.md")])
+                         list(PROFILES.items()))
+        fallback = Links()
+        fallback.feed("".join(re.findall(r"<noscript>(.*?)</noscript>", markup, re.S)))
         for button in page.profiles:
             key = button["data-mode"]
-            self.assertEqual(button["aria-pressed"], "true" if key == "chatgpt" else "false")
+            self.assertIn(PROFILES[key], fallback.urls)
+            self.assertEqual(button["aria-pressed"], "true" if key == "full" else "false")
             for element in (key, key + "-help"):
-                self.assertEqual("hidden" in page.by_id[element], key != "chatgpt")
+                self.assertEqual("hidden" in page.by_id[element], key != "full")
 
     def test_manifest(self):
         listed = set()
@@ -136,7 +180,8 @@ class ExportTests(unittest.TestCase):
         with zipfile.ZipFile(DOCS / "unloop-kit.zip") as archive:
             self.assertIsNone(archive.testzip())
             self.assertIn("unloop/" + SKILL, archive.namelist())
-            self.assertIn("unloop/docs/chatgpt.txt", archive.namelist())
+            for name in ("chatgpt.txt", *PROFILES.values()):
+                self.assertIn("unloop/docs/" + name, archive.namelist())
             for name in archive.namelist():
                 relative = name.removeprefix("unloop/")
                 self.assertFalse(set(Path(relative).parts) & {".git", ".env", ".runs", "__pycache__", ".."})
@@ -170,7 +215,7 @@ class ExportTests(unittest.TestCase):
                 self.assertTrue(target.exists(), (p, href))
                 if url.fragment and target.suffix == ".md":
                     # The linked headings in this project use plain text and unique names.
-                    headings = re.findall(r"^#{1,6} +(.+)$", target.read_text(), re.M)
+                    headings = re.findall(r"^#{1,6} +(.+)$", markdown_prose(target.read_text()), re.M)
                     anchors = {re.sub(r"[^\w -]", "", h.lower().strip()).replace(" ", "-")
                                for h in headings}
                     self.assertIn(url.fragment, anchors, (p, href))

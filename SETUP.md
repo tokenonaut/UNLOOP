@@ -4,13 +4,29 @@ Pick one entry point. Avoid pasting the same instructions at several levels.
 
 ## ChatGPT defaults
 
-Copy the [base prompt](docs/chatgpt.txt) into ChatGPT. Preserve any existing preferences you still want.
+Choose one profile for **Custom Instructions**. [Full](docs/chatgpt-full.txt) is the default on the [profile picker](https://tokenonaut.github.io/UNLOOP/#install). Each profile adapts replies to your language and lets you request a different language for a specific document or answer.
 
-On web and desktop, open **Settings → Personalization → Custom instructions → ChatGPT**. On mobile, open **Settings → Customize ChatGPT**. Enable customization, enter the prompt and save. Check the [official instructions](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions) if your interface differs.
+| Profile | Field size | If the live playbook cannot be read |
+| --- | ---: | --- |
+| [Full](docs/chatgpt-full.txt) | 5,000 characters | Uses the complete embedded playbook, including role briefs and recovery steps. |
+| [Lite](docs/chatgpt-lite.txt) | 1,500 characters | Always uses its local instructions. It makes no request for updates. |
+| [Dynamic](docs/chatgpt-dynamic.txt) | 1,500 characters | Uses a compact fallback for diagnosis, delegation and verification. |
 
-Try a short conversation in your usual language. Ask for an explanation of an English log, then request a report in a different language. Check that the report follows your request and the next explanation returns to your usual language. In a fresh chat with only code or a log, there may be too little context. State your preferred language once if needed.
+On web and desktop, open **Settings → Personalization → Custom instructions → ChatGPT**. On mobile, open **Settings → Customize ChatGPT**. Enable customization, paste the text and save. Preserve any preferences you still want. Count them toward your field limit. Check the [official instructions](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions) for current limits and settings.
 
-The base prompt works without fetching a URL. Real subagents require a host that provides them.
+### How updates work
+
+Full and Dynamic ask ChatGPT to read [the current playbook](https://tokenonaut.github.io/UNLOOP/unloop.txt) once, before the first complex task in a chat. A greeting or a simple question can come first. The request uses the public URL alone. Both profiles instruct the assistant to keep task data out of that request and stay within the permissions you gave it.
+
+The client needs a tool that can read the complete file. An offline client, a blocked request or a search snippet alone calls for the fallback. A prompt cannot guarantee a fetch, schedule background work or enable native subagents. If you ask for offline work, the assistant should skip the lookup. Choose Lite if you never want a workflow lookup.
+
+The online file contains orchestration guidance, including the three role briefs. It contains no request to fetch another profile. A successful lookup applies to the current chat. To change the text in your saved settings, copy a new profile yourself. The original [chatgpt.txt](docs/chatgpt.txt) link still serves Lite.
+
+### Check a new chat
+
+1. Start in your usual language. Ask for an explanation of an English log, then request a report in a different language. The next explanation should return to your usual language.
+2. Try a complex task with Full or Dynamic. For example, ask the assistant to compare two causes of a failed deployment using synthetic evidence. Ask which source it actually read. Check the tool activity for the exact URL before counting a successful lookup. Full already contains the playbook, so quoting a role name proves nothing about retrieval.
+3. In a fresh chat, prohibit web access and repeat the task. The assistant should proceed with the saved instructions and avoid claiming an update. Real workers require a client with delegation tools.
 
 ## Chat or a custom harness
 

@@ -4,9 +4,11 @@ The website is a static export under `docs/`. It requires no API key or browser-
 
 ## Source of truth
 
-Edit the ChatGPT base prompt in the marked text block under **Usage** in `README.md`. The builder exports it to `docs/chatgpt.txt` and the site. Keep it within 1,500 characters so it fits the smaller settings field. Test instructions with mixed-language requests and separate deliverables after edits.
+Edit the three marked text blocks under **Usage** in `README.md`. Each marker names its profile, for example `<!-- unloop:full -->`. The builder exports each block to the matching plain-text download, page and kit. Keep Full within 5,000 characters and Lite and Dynamic within 1,500, including the final newline. Update the character counts in the Usage table after edits.
 
-Edit the core in `AGENTS.md`. Edit the extended playbook in `.agents/skills/unloop/SKILL.md`. Edit roles under `.codex/agents/`. The full orchestration profile is the skill body without its metadata. Each profile is self-contained. Update English copy in `site/` and evidence in `research/`.
+Edit the core in `AGENTS.md`, the playbook in `.agents/skills/unloop/SKILL.md` and roles under `.codex/agents/`. When the playbook changes, replace the body starting at `# Unloop orchestration` inside the Full block with the exact skill body, omitting the front matter. The builder checks that the two copies match. Update English copy in `site/` and evidence in `research/`.
+
+Full and Dynamic must each reference only the stable URL `https://tokenonaut.github.io/UNLOOP/unloop.txt`. Keep that file free of further update requests. Lite must remain independent of the web. Test mixed-language requests, restricted web access and a simple opening followed by a complex task. Record any live check separately from the offline export tests.
 
 The source index deduplicates external URLs and records the originating chapters. Multiple links, versions and secondary reports may describe a single study. The index is a navigation aid. Count independent experiments from the method sections.
 
@@ -41,7 +43,10 @@ Inspect the site at [localhost](http://127.0.0.1:8000/). Review the generated fi
 | Relative URL | Purpose |
 | --- | --- |
 | `./` | Profile selection and copy controls |
-| `chatgpt.txt` | Base prompt for ChatGPT Custom Instructions |
+| `chatgpt-full.txt` | Default ChatGPT profile with an embedded playbook and an update request |
+| `chatgpt-lite.txt` | Short ChatGPT profile with no update request |
+| `chatgpt-dynamic.txt` | Short ChatGPT profile with an update request and local fallback |
+| `chatgpt.txt` | Backward-compatible copy of Lite |
 | `unloop.txt` | Full plain-text playbook for chat |
 | `AGENTS.md` | Minimal project guidance |
 | `unloop-kit.zip` | Installable files, offline tools, lab and research sources |

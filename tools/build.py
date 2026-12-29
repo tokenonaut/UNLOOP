@@ -13,6 +13,8 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ".agents/skills/unloop/SKILL.md"
+PROFILE_LIMITS = {"full": 5000, "lite": 1500, "dynamic": 1500}
+PLAYBOOK_URL = "https://tokenonaut.github.io/UNLOOP/unloop.txt"
 PAPERS = ["research/" + name + ".md" for name in ("identity", "cognition", "orchestration", "method")]
 REVIEW_DATES = {
     "https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions": "2026-12-30",
@@ -23,14 +25,30 @@ def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-def chatgpt_prompt(markdown):
-    """Keep the copyable README block and all downloads identical."""
-    blocks = re.findall(r"^<!-- unloop:chatgpt -->\n```text\n(.*?)^```$", markdown, re.M | re.S)
-    if len(blocks) != 1 or not blocks[0].strip():
-        raise ValueError("expected one nonempty ChatGPT prompt in README.md")
-    if len(blocks[0]) > 1500:
-        raise ValueError("the ChatGPT base prompt exceeds 1,500 characters")
-    return blocks[0]
+def chatgpt_prompt(markdown, profile):
+    """Extract one copyable prompt, including its final newline."""
+    if profile not in PROFILE_LIMITS:
+        raise ValueError(f"unknown ChatGPT profile: {profile}")
+    marker = f"<!-- unloop:{profile} -->"
+    block = re.search(rf"^{marker}\n```text\n(.*?)^```$", markdown, re.M | re.S)
+    if markdown.count(marker) != 1 or not block or not block[1].strip():
+        raise ValueError(f"expected one nonempty {profile} prompt in README.md")
+    limit = PROFILE_LIMITS[profile]
+    if len(block[1]) > limit:
+        raise ValueError(f"{profile} exceeds {limit:,} characters")
+    return block[1]
+
+
+def chatgpt_profiles(markdown, playbook):
+    profiles = {key: chatgpt_prompt(markdown, key) for key in PROFILE_LIMITS}
+    if not profiles["full"].endswith(playbook):
+        raise ValueError("Full must end with the exact playbook from " + SKILL)
+    for key, prompt in profiles.items():
+        urls = re.findall(r"https?://\S+", prompt, re.I)
+        expected = [] if key == "lite" else [PLAYBOOK_URL]
+        if urls != expected:
+            raise ValueError(f"unexpected workflow links in {key}: {urls}")
+    return profiles
 
 
 def export_sources():
@@ -75,7 +93,7 @@ def article(title, md, home):
                                "--no-highlight"], input=md, capture_output=True, text=True, check=True).stdout
     head = home.split('<main id="main"')[0].replace(
         "Unloop · An agent orchestration field guide", html.escape(title) + " · Unloop")
-    head = head.replace('<script defer src="app.js"></script>', "")
+    head = re.sub(r'<script defer src="app\.js[^"]*"></script>', "", head)
     head = head.replace('href="#install"', 'href="index.html#install"')
     tail = home[home.index("<footer>"):]
     return (head + '<main id="main" class="wrap"><article class="article">'
@@ -90,16 +108,18 @@ def generate():
 
     core = read("AGENTS.md")
     deep = read(SKILL).split("\n---\n", 1)[1].lstrip()
-    chatgpt = chatgpt_prompt(read("README.md"))
-    add("chatgpt.txt", chatgpt)
+    profiles = chatgpt_profiles(read("README.md"), deep)
+    for key, prompt in profiles.items():
+        add(f"chatgpt-{key}.txt", prompt)
+    add("chatgpt.txt", profiles["lite"])  # Preserve the original short, offline URL.
     add("AGENTS.md", core)
     add("unloop.txt", deep)
     add(".nojekyll", "")
     for name in ("style.css", "app.js"):
         add(name, read("site/" + name))
     home = read("site/index.html")
-    for key, text in (("CHATGPT", chatgpt), ("DEEP", deep), ("CORE", core)):
-        placeholder = f"@@{key}@@"
+    for key, text in {**profiles, "deep": deep, "core": core}.items():
+        placeholder = f"@@{key.upper()}@@"
         if home.count(placeholder) != 1:
             raise ValueError("expected one prompt placeholder: " + placeholder)
         home = home.replace(placeholder, html.escape(text))

@@ -12,7 +12,7 @@ For a behavior report, a useful question is *what observation would change the r
 
 ## Make a change
 
-Edit the [ChatGPT prompt](../README.md#usage) in its marked block, the [core instructions](../AGENTS.md) or the [full playbook](../.agents/skills/unloop/SKILL.md) as appropriate. The [homepage template](../site/index.html) lives in `site/`. Rebuild generated files in `docs/` with the [maintenance guide](../MAINTAINING.md).
+Edit the appropriate [ChatGPT profile](../README.md#usage) in its marked block. If you change the [playbook](../.agents/skills/unloop/SKILL.md), copy its body into the end of Full as well. The [core instructions](../AGENTS.md) and [homepage template](../site/index.html) are separate inputs. Rebuild generated files in `docs/` with the [maintenance guide](../MAINTAINING.md).
 
 Run the offline tests from the repository root with Python 3.11 or newer.
 

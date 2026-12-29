@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unloop · An agent orchestration field guide</title>
-<meta name="description" content="A compact profile, independent agent roles and a replay lab for checking whether coding agents change course when evidence changes.">
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<meta name="description" content="Choose a ChatGPT profile, install Codex roles and test whether an agent changes course when the evidence changes.">
+<link rel="stylesheet" href="style.css?v=0.3.0">
+<script defer src="app.js?v=0.3.0"></script>
 </head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap mast"><a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Unloop</a>
@@ -32,22 +32,38 @@
 <section class="block" id="install">
 <div class="eyebrow">01 &nbsp; / &nbsp; Usage</div>
 <div><h2>Choose your instructions.</h2>
-<div class="switch" aria-label="Instruction format" role="group">
-<button type="button" aria-pressed="true" data-mode="chatgpt" data-file="chatgpt.txt">ChatGPT</button>
-<button type="button" aria-pressed="false" data-mode="deep" data-file="unloop.txt">Playbook</button>
-<button type="button" aria-pressed="false" data-mode="core" data-file="AGENTS.md">Project core</button>
+<div id="selector" hidden>
+<div class="switch" role="group" aria-labelledby="profile-label">
+<span id="profile-label">ChatGPT profiles</span>
+<button type="button" aria-pressed="true" aria-controls="full full-help" data-mode="full" data-file="chatgpt-full.txt">Full</button>
+<button type="button" aria-pressed="false" aria-controls="lite lite-help" data-mode="lite" data-file="chatgpt-lite.txt">Lite</button>
+<button type="button" aria-pressed="false" aria-controls="dynamic dynamic-help" data-mode="dynamic" data-file="chatgpt-dynamic.txt">Dynamic</button>
 </div>
-<p id="chatgpt-help">In ChatGPT, open <strong>Settings → Personalization → Custom instructions</strong>. On mobile, open <strong>Settings → Customize ChatGPT</strong>. Merge the short prompt below with any instructions you want to keep, then save.</p>
+<div class="switch" role="group" aria-labelledby="other-label">
+<span id="other-label">Task or project</span>
+<button type="button" aria-pressed="false" aria-controls="deep deep-help" data-mode="deep" data-file="unloop.txt">Playbook</button>
+<button type="button" aria-pressed="false" aria-controls="core core-help" data-mode="core" data-file="AGENTS.md">Project core</button>
+</div>
+</div>
+<noscript><p>Copy a ChatGPT profile manually. Open <a href="chatgpt-full.txt">Full</a> for the complete playbook, <a href="chatgpt-lite.txt">Lite</a> for offline use or <a href="chatgpt-dynamic.txt">Dynamic</a> for a short profile that requests updates. For other uses, open the <a href="unloop.txt">playbook</a> or <a href="AGENTS.md">project core</a>.</p></noscript>
+<p id="full-help"><strong>Full</strong> includes the complete playbook. It fits a 5,000-character field and keeps working if GitHub Pages is unavailable.</p>
+<p id="lite-help" hidden><strong>Lite</strong> fits a 1,500-character field. It follows your usual language and checks competing explanations without requesting any external instructions.</p>
+<p id="dynamic-help" hidden><strong>Dynamic</strong> fits a 1,500-character field. It requests the current playbook and keeps a short set of instructions for offline use.</p>
 <p id="deep-help" hidden>For a complex incident or a disputed diagnosis, paste this optional playbook into a new session with your task.</p>
 <p id="core-help" hidden>For routine coding tasks, merge these instructions into your project’s <code>AGENTS.md</code>. Review any existing guidance first.</p>
-<div class="snippet"><div class="tools"><a id="raw" href="chatgpt.txt">chatgpt.txt</a><button type="button" id="copy">Copy prompt</button></div>
-<pre id="chatgpt" tabindex="0">@@CHATGPT@@</pre><pre id="deep" tabindex="0" hidden>@@DEEP@@</pre><pre id="core" tabindex="0" hidden>@@CORE@@</pre></div>
+<p class="note" id="refresh-help">Full and Dynamic ask ChatGPT to check <a href="unloop.txt">GitHub Pages</a> on the first complex task in each chat. Access depends on available tools and permissions. Reading an update leaves your saved settings unchanged.</p>
+<div class="snippet"><div class="tools"><div><a id="raw" href="chatgpt-full.txt">chatgpt-full.txt</a><span id="count"></span></div><button type="button" id="copy" hidden>Copy prompt</button></div>
+<pre id="full" tabindex="0">@@FULL@@</pre>
+<pre id="lite" tabindex="0" hidden>@@LITE@@</pre>
+<pre id="dynamic" tabindex="0" hidden>@@DYNAMIC@@</pre>
+<pre id="deep" tabindex="0" hidden>@@DEEP@@</pre>
+<pre id="core" tabindex="0" hidden>@@CORE@@</pre></div>
 <div id="status" role="status" aria-live="polite"></div>
+<p id="chatgpt-setup">Paste one profile into <strong>Settings → Personalization → Custom instructions</strong> in ChatGPT. On mobile, open <strong>Settings → Customize ChatGPT</strong>. Keep any existing preferences you need, check the combined length and save.</p>
 <details id="starter" hidden><summary>Use the selected profile by URL</summary>
 <p class="note">For clients that can read public links, copy the request below and supply your own task. Review the file first.</p>
 <pre id="request" tabindex="0"></pre></details>
 <p class="note">For project use, get the <a href="unloop-kit.zip" download>Codex kit</a> or inspect <a href="AGENTS.md">AGENTS.md</a>. A host with delegation tools is required for real workers. <a href="setup.html">Installation guide →</a></p>
-<noscript>Select the text above to copy it manually, or open the <a href="unloop.txt">playbook</a> or <a href="AGENTS.md">project core</a> directly.</noscript>
 </div></section>
 <section class="block">
 <div class="eyebrow">02 &nbsp; / &nbsp; Evidence</div>

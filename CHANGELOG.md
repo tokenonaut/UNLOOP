@@ -1,8 +1,19 @@
 # Unloop releases
 
-## Unreleased
+## v0.3.0 · 30 December 2026
 
-- Add a ChatGPT base prompt under **Usage** and on GitHub Pages. It adapts the reply language to the conversation and respects separate language requirements for deliverables.
+Choose one [ChatGPT profile](https://tokenonaut.github.io/UNLOOP/#install) and paste it into Custom Instructions. All three follow your usual conversation language and respect the language you request for a deliverable.
+
+- **[Full](https://tokenonaut.github.io/UNLOOP/chatgpt-full.txt)** is the default for a 5,000-character field. It embeds the complete playbook and asks for updates.
+- **[Lite](https://tokenonaut.github.io/UNLOOP/chatgpt-lite.txt)** keeps the original short prompt. It needs no web access. The old `chatgpt.txt` URL stays compatible.
+- **[Dynamic](https://tokenonaut.github.io/UNLOOP/chatgpt-dynamic.txt)** fits a 1,500-character field and requests the playbook. It includes a compact fallback.
+
+Full and Dynamic request the [current playbook](https://tokenonaut.github.io/UNLOOP/unloop.txt) once per chat on the first complex task, when allowed. Retrieval depends on the client and leaves saved settings unchanged. The attached files preserve this release. The Pages links track the latest deployment.
+
+### Distribution and verification
+
+- Add a profile picker, character counts, shareable links and plain-text downloads that work without JavaScript.
+- Verify the three prompts across the README, website and offline kit. Check the fallback copy against the Codex playbook during the build.
 - Add a quick start, a reproducible offline example and direct links to each instruction profile. Separate the installation preview from the write step.
 - Run read-only checks on pushes to `main` and pull requests. Add forms for behavior reports, tool bugs and feature requests.
 - Add guides to the offline lab and research data. Retire the one-time publishing workflow for v0.2.0.
