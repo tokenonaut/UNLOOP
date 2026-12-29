@@ -14,10 +14,23 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ".agents/skills/unloop/SKILL.md"
 PAPERS = ["research/" + name + ".md" for name in ("identity", "cognition", "orchestration", "method")]
+REVIEW_DATES = {
+    "https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions": "2026-12-30",
+}
 
 
 def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
+
+
+def chatgpt_prompt(markdown):
+    """Keep the copyable README block and all downloads identical."""
+    blocks = re.findall(r"^<!-- unloop:chatgpt -->\n```text\n(.*?)^```$", markdown, re.M | re.S)
+    if len(blocks) != 1 or not blocks[0].strip():
+        raise ValueError("expected one nonempty ChatGPT prompt in README.md")
+    if len(blocks[0]) > 1500:
+        raise ValueError("the ChatGPT base prompt exceeds 1,500 characters")
+    return blocks[0]
 
 
 def export_sources():
@@ -31,7 +44,8 @@ def export_sources():
     out = csv.writer(stream, lineterminator="\n")
     out.writerow(["link_label", "domain", "url", "mentioned_in", "review_date"])
     for url, (label, chapters) in sorted(urls.items()):
-        out.writerow([label, urlsplit(url).netloc, url, " | ".join(sorted(chapters)), "2026-12-29"])
+        out.writerow([label, urlsplit(url).netloc, url, " | ".join(sorted(chapters)),
+                      REVIEW_DATES.get(url, "2026-12-29")])
     return stream.getvalue()
 
 
@@ -74,12 +88,19 @@ def generate():
 
     core = read("AGENTS.md")
     deep = read(SKILL).split("\n---\n", 1)[1].lstrip()
+    chatgpt = chatgpt_prompt(read("README.md"))
+    add("chatgpt.txt", chatgpt)
     add("AGENTS.md", core)
     add("unloop.txt", deep)
     add(".nojekyll", "")
     for name in ("style.css", "app.js"):
         add(name, read("site/" + name))
-    home = read("site/index.html").replace("@@DEEP@@", html.escape(deep)).replace("@@CORE@@", html.escape(core))
+    home = read("site/index.html")
+    for key, text in (("CHATGPT", chatgpt), ("DEEP", deep), ("CORE", core)):
+        placeholder = f"@@{key}@@"
+        if home.count(placeholder) != 1:
+            raise ValueError("expected one prompt placeholder: " + placeholder)
+        home = home.replace(placeholder, html.escape(text))
     add("index.html", home)
     report = read("site/summary.md")
     for path in PAPERS:

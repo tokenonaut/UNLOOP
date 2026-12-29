@@ -1,5 +1,9 @@
 # Unloop releases
 
+## Unreleased
+
+- Add a ChatGPT base prompt under **Usage** and on GitHub Pages. It adapts the reply language to the conversation and respects separate language requirements for deliverables.
+
 ## v0.2.0 · 29 December 2026
 
 Second Look is now Unloop. Start with `docs/unloop.txt` or install `$unloop` and the three `unloop_*` roles. See the [migration guide](SETUP.md#remove-or-update) before removing an older installation.

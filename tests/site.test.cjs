@@ -6,22 +6,26 @@ const vm = require('node:vm');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-function fixture(denied = false) {
-  function element(mode) {
+const profiles = {chatgpt: 'chatgpt.txt', deep: 'unloop.txt', core: 'AGENTS.md'};
+
+function fixture(denied = false, protocol = 'https:') {
+  function element(id) {
     return {
-      dataset: {mode},
+      id,
       addEventListener(type, cb) { this[type] = cb; },
       setAttribute(key, value) { this[key] = value; }
     };
   }
-  const modes = [element('deep'), element('core')];
-  const el = {deep: element(), core: element(), copy: element(), status: element(), raw: element(), starter: element(), request: element()};
-  el.raw.textContent = 'unloop.txt';
-  el.core.textContent = read('docs/AGENTS.md');
-  el.deep.textContent = read('docs/unloop.txt');
+  const el = {copy: element(), status: element(), raw: element(), starter: element(), request: element()};
+  const modes = Object.entries(profiles).map(([mode, file]) => {
+    el[mode] = element(mode);
+    el[mode].textContent = read('docs/' + file);
+    el[mode + '-help'] = element(mode + '-help');
+    return {...element(), dataset: {mode, file}};
+  });
   let selected, copied;
   const sandbox = {
-    URL, location: {protocol: 'https:', href: 'https://example.org/project/index.html#install'},
+    URL, location: {protocol, href: protocol + '//example.org/project/index.html#install'},
     document: {
       querySelectorAll: selector => selector === '[data-mode]' ? modes : [],
       getElementById: name => el[name],
@@ -37,27 +41,67 @@ function fixture(denied = false) {
   return {modes, el, selected: () => selected, copied: () => copied};
 }
 
-test('switches modes, links to the right file and copies the corresponding body', async () => {
+test('starts with ChatGPT and gives Custom instructions guidance after copying', async () => {
   const ui = fixture();
-  for (const [index, filename] of [[1, 'AGENTS.md'], [0, 'unloop.txt']]) {
-    const button = ui.modes[index];
+  assert.equal(ui.el.chatgpt.hidden, false);
+  assert.equal(ui.el.raw.href, 'chatgpt.txt');
+  assert.equal(ui.el.starter.hidden, true);
+  await ui.el.copy.click();
+  assert.equal(ui.copied(), read('docs/chatgpt.txt'));
+  assert.match(ui.el.status.textContent, /Custom instructions/);
+  assert.doesNotMatch(ui.el.status.textContent, /your task/);
+});
+
+test('switches instructions, links, help and copy target together', async () => {
+  const ui = fixture();
+  for (const button of [ui.modes[1], ui.modes[2], ui.modes[0]]) {
+    const mode = button.dataset.mode;
+    const filename = profiles[mode];
     button.click();
-    assert.equal(button['aria-pressed'], 'true');
-    assert.equal(ui.el[button.dataset.mode].hidden, false);
-    assert.equal(ui.el[ui.modes[1-index].dataset.mode].hidden, true);
+    for (const b of ui.modes) {
+      assert.equal(b['aria-pressed'], String(b === button));
+      assert.equal(ui.el[b.dataset.mode].hidden, b !== button);
+      assert.equal(ui.el[b.dataset.mode + '-help'].hidden, b !== button);
+    }
+    assert.equal(ui.el.status.textContent, '');
     assert.equal(ui.el.raw.href, filename);
-    assert.ok(ui.el.request.textContent.includes('https://example.org/project/' + filename));
+    assert.equal(ui.el.starter.hidden, mode === 'chatgpt');
+    if (mode !== 'chatgpt') {
+      assert.ok(ui.el.request.textContent.includes('https://example.org/project/' + filename));
+    }
     await ui.el.copy.click();
     assert.equal(ui.copied(), read('docs/' + filename));
     assert.match(ui.el.status.textContent, /Copied/);
+    assert.equal(ui.el.status.textContent.includes('your task'), mode === 'deep');
   }
 });
 
-test('clipboard unavailable selects the visible playbook for manual copying', async () => {
+test('offline pages never suggest retrieving a profile by URL', () => {
+  const ui = fixture(false, 'file:');
+  for (const button of ui.modes) {
+    button.click();
+    assert.equal(ui.el.starter.hidden, true);
+  }
+});
+
+test('clipboard unavailable selects the visible prompt for manual copying', async () => {
   const ui = fixture(true);
-  ui.modes[1].click();
-  await ui.el.copy.click();
-  assert.equal(ui.copied(), undefined);
-  assert.equal(ui.selected(), ui.el.core);
-  assert.match(ui.el.status.textContent, /selected/);
+  for (const button of ui.modes) {
+    button.click();
+    await ui.el.copy.click();
+    assert.equal(ui.copied(), undefined);
+    assert.equal(ui.selected(), ui.el[button.dataset.mode]);
+    assert.match(ui.el.status.textContent, /selected/);
+  }
+});
+
+test('changing profiles while copy is pending leaves the new prompt untouched', async () => {
+  for (const denied of [true, false]) {
+    const ui = fixture(denied);
+    const pending = ui.el.copy.click();
+    ui.modes[1].click();
+    await pending;
+    assert.equal(ui.el.status.textContent, '');
+    assert.equal(ui.selected(), undefined);
+  }
 });

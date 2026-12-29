@@ -2,6 +2,16 @@
 
 Pick one entry point. Avoid pasting the same instructions at several levels.
 
+## ChatGPT defaults
+
+Copy the base prompt from **Usage** in the project README or open `chatgpt.txt` on the site. Paste the instructions themselves into ChatGPT. Preserve any existing preferences you still want.
+
+On web and desktop, open **Settings → Personalization → Custom instructions → ChatGPT**. On mobile, open **Settings → Customize ChatGPT**. Enable customization, enter the prompt and save. Check the [official instructions](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions) if your interface differs.
+
+Try a short conversation in your usual language. Ask for an explanation of an English log, then request a report in a different language. Check that the report follows your request and the next explanation returns to your usual language. In a fresh chat with only code or a log, there may be too little context. State your preferred language once if needed.
+
+The base prompt works without fetching a URL. Real subagents require a host that provides them.
+
 ## Chat or a custom harness
 
 Open the published site's `unloop.txt`, review the text and paste it into a fresh session with your request. For a minimal version, use `AGENTS.md`. A message containing only a URL does not reliably load instructions.

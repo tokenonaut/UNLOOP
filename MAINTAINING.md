@@ -4,7 +4,9 @@ The website is a static export under `docs/`. It requires no API key or browser-
 
 ## Source of truth
 
-Edit the core in `AGENTS.md`. Edit the extended playbook in `.agents/skills/unloop/SKILL.md`. Edit roles under `.codex/agents/`. The text profile is the skill body without its metadata. Each profile is self-contained. Update English copy in `site/` and evidence in `research/`.
+Edit the ChatGPT base prompt in the marked text block under **Usage** in `README.md`. The builder exports it to `docs/chatgpt.txt` and the site. Keep it within 1,500 characters so it fits the smaller settings field. Test instructions with mixed-language requests and separate deliverables after edits.
+
+Edit the core in `AGENTS.md`. Edit the extended playbook in `.agents/skills/unloop/SKILL.md`. Edit roles under `.codex/agents/`. The full orchestration profile is the skill body without its metadata. Each profile is self-contained. Update English copy in `site/` and evidence in `research/`.
 
 The source index deduplicates literal URLs and records the originating chapters. Multiple links, versions and secondary reports may describe a single study. The index is a navigation aid. Count independent experiments from the method sections.
 
@@ -35,6 +37,7 @@ Inspect the site at [localhost](http://127.0.0.1:8000/). Review the generated fi
 | Relative URL | Purpose |
 | --- | --- |
 | `./` | Profile selection and copy controls |
+| `chatgpt.txt` | Base prompt for ChatGPT Custom Instructions |
 | `unloop.txt` | Full plain-text playbook for chat |
 | `AGENTS.md` | Minimal project guidance |
 | `unloop-kit.zip` | Installable files, offline tools, lab and research sources |

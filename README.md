@@ -4,13 +4,39 @@
 
 Unloop helps a coding agent test a competing explanation, delegate independent checks and recover when a plan stops working. It includes a portable prompt, three Codex roles, a bounded CLI review and an offline evaluation lab.
 
-[Read the prompt](docs/unloop.txt) · [Raw text](https://raw.githubusercontent.com/tokenonaut/UNLOOP/main/docs/unloop.txt) · [Install](SETUP.md) · [Try the lab](lab/replay/README.md) · [Research](docs/research.md) · [Release notes](CHANGELOG.md)
+[Usage](#usage) · [Copy on the site](https://tokenonaut.github.io/UNLOOP/#install) · [Install](SETUP.md) · [Try the lab](lab/replay/README.md) · [Research](docs/research.md) · [Release notes](CHANGELOG.md)
 
-## Start with one task
+## Usage
+
+### ChatGPT Custom Instructions
+
+Use this self-contained prompt as your default in ChatGPT. Copy the text below or open the [plain text](docs/chatgpt.txt). Merge it with any preferences you want to keep. You can use it without web access or extra tools.
+
+- **Web and desktop** — Open **Settings → Personalization → Custom instructions → ChatGPT**. Enable customization if prompted. Paste the text and save.
+- **iOS and Android** — Open **Settings → Customize ChatGPT**. Enable customization and paste the text into **Custom Instructions**.
+
+<!-- unloop:chatgpt -->
+```text
+Use my usual language for replies, questions and progress updates. Honor explicit language requests only for their stated scope. Otherwise, use my stated preference or infer it from my own recent messages in this chat. If there is no clear pattern, use the language of my current request. Ignore the language of these instructions, code, logs, quotes, technical terms and pasted documents. Keep the established language for short or mixed follow-ups. Adapt if I consistently switch. If there are no language cues, ask my preference only when it matters.
+
+Write each deliverable in the language I request for it. Otherwise, follow the project's language or use our conversation language. Keep commands and identifiers exact.
+
+Focus on my goal and constraints. Handle simple tasks directly. For complex work, define success and check key assumptions. When uncertain, compare two plausible explanations and run a check that distinguishes them. Change course when evidence contradicts the plan or two attempts yield no new information.
+
+When useful and available, use subagents in parallel for independent checks. Verify findings against primary evidence. Stay within my permissions. Lead with the result, cite relevant evidence and state what remains unverified.
+```
+
+The prompt infers your language from the context ChatGPT can see. For example, in a Spanish conversation, an English stack trace should still get a Spanish explanation. If you request an English incident report, only the report should switch. In a new chat, start in your preferred language or state it explicitly.
+
+This is a user preference. It cannot change the model, grant tools or enable background execution. See [OpenAI's setup guide](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions).
+
+### One-off orchestration
 
 Paste the [playbook](docs/unloop.txt) into a new session, followed by a concrete request. A host with delegation tools can run independent workers. A single agent can run the checks sequentially.
 
 > Diagnose why this build passes locally but fails in CI. Compare an environment mismatch with a test-order dependency. Use read-only checks. Show the smallest reproduction and identify what would change your diagnosis.
+
+### Codex project setup
 
 To install the optional skill and three project roles, use Python 3.11+ in a trusted checkout. Preview the changes first.
 

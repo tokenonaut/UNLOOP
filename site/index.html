@@ -12,7 +12,7 @@
 <main id="main" class="wrap">
 <section class="hero">
 <div>
-<div class="label"><i></i> Field guide &nbsp; / &nbsp; v0.2.0</div>
+<div class="label"><i></i> Field guide &nbsp; / &nbsp; ChatGPT + Codex</div>
 <h1>Keep the goal.<br><em>Change the plan.</em></h1>
 <p class="intro">Help coding agents spot a dead end. Test a rival explanation, delegate independent checks and verify the result after a rollout.</p>
 <div class="actions"><a href="#install" class="button">Get the prompt <span>↓</span></a><a href="unloop-kit.zip" download class="text">Download kit ↘</a></div>
@@ -30,18 +30,24 @@
 </figure>
 </section>
 <section class="block" id="install">
-<div class="eyebrow">01 &nbsp; / &nbsp; Install</div>
-<div><h2>Choose what the agent reads.</h2>
-<p>Use the short profile for routine work. Use the playbook for a complex incident or a disputed diagnosis. Paste one into a new session, then add your task.</p>
-<div class="switch" aria-label="Instruction format" role="group"><button type="button" aria-pressed="true" data-mode="deep">Orchestration</button><button type="button" aria-pressed="false" data-mode="core">Core only</button></div>
-<div class="snippet"><div class="tools"><a id="raw" href="unloop.txt">unloop.txt</a><button type="button" id="copy">Copy prompt</button></div>
-<pre id="deep" tabindex="0">@@DEEP@@</pre><pre id="core" tabindex="0" hidden>@@CORE@@</pre></div>
+<div class="eyebrow">01 &nbsp; / &nbsp; Usage</div>
+<div><h2>Choose your instructions.</h2>
+<div class="switch" aria-label="Instruction format" role="group">
+<button type="button" aria-pressed="true" data-mode="chatgpt" data-file="chatgpt.txt">ChatGPT</button>
+<button type="button" aria-pressed="false" data-mode="deep" data-file="unloop.txt">Playbook</button>
+<button type="button" aria-pressed="false" data-mode="core" data-file="AGENTS.md">Project core</button>
+</div>
+<p id="chatgpt-help">In ChatGPT, open <strong>Settings → Personalization → Custom instructions</strong>. On mobile, open <strong>Settings → Customize ChatGPT</strong>. Merge the short prompt below with any instructions you want to keep, then save.</p>
+<p id="deep-help" hidden>For a complex incident or a disputed diagnosis, paste this optional playbook into a new session with your task.</p>
+<p id="core-help" hidden>For routine coding tasks, merge these instructions into your project’s <code>AGENTS.md</code>. Review any existing guidance first.</p>
+<div class="snippet"><div class="tools"><a id="raw" href="chatgpt.txt">chatgpt.txt</a><button type="button" id="copy">Copy prompt</button></div>
+<pre id="chatgpt" tabindex="0">@@CHATGPT@@</pre><pre id="deep" tabindex="0" hidden>@@DEEP@@</pre><pre id="core" tabindex="0" hidden>@@CORE@@</pre></div>
 <div id="status" role="status" aria-live="polite"></div>
 <details id="starter" hidden><summary>Use the selected profile by URL</summary>
 <p class="note">For clients that can read public links, copy the request below and supply your own task. Review the file first.</p>
 <pre id="request" tabindex="0"></pre></details>
 <p class="note">For project use, get the <a href="unloop-kit.zip" download>Codex kit</a> or inspect <a href="AGENTS.md">AGENTS.md</a>. A host with delegation tools is required for real workers. <a href="setup.html">Installation guide →</a></p>
-<noscript>Open either text file directly. The copy button needs JavaScript.</noscript>
+<noscript>Select the text above to copy it manually, or open the <a href="unloop.txt">playbook</a> or <a href="AGENTS.md">project core</a> directly.</noscript>
 </div></section>
 <section class="block">
 <div class="eyebrow">02 &nbsp; / &nbsp; Evidence</div>
@@ -61,5 +67,5 @@
 <div class="actions"><a class="button" href="lab.html">Explore the lab <span>→</span></a><a class="text" href="example.html">Read the incident guide →</a></div></div>
 </section>
 </main>
-<footer><div class="wrap">Unloop &nbsp; / &nbsp; <a href="https://github.com/tokenonaut/UNLOOP">GitHub</a> &nbsp; · &nbsp; 29 Dec 2026 <a href="SHA256SUMS">Checksums</a></div></footer>
+<footer><div class="wrap">Unloop &nbsp; / &nbsp; <a href="https://github.com/tokenonaut/UNLOOP">GitHub</a> &nbsp; · &nbsp; 30 Dec 2026 <a href="SHA256SUMS">Checksums</a></div></footer>
 </body></html>
