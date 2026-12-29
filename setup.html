@@ -42,7 +42,7 @@
 <p>On web and desktop, open <strong>Settings → Personalization → Custom instructions → ChatGPT</strong>. On mobile, open <strong>Settings → Customize ChatGPT</strong>. Enable customization, paste the text and save. Preserve any preferences you still want. Count them toward your field limit. Check the <a href="https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions">official instructions</a> for current limits and settings.</p>
 <h3 id="how-updates-work">How updates work</h3>
 <p>Full and Dynamic ask ChatGPT to read <a href="https://tokenonaut.github.io/UNLOOP/unloop.txt">the current playbook</a> once, before the first complex task in a chat. A greeting or a simple question can come first. The request uses the public URL alone. Both profiles instruct the assistant to keep task data out of that request and stay within the permissions you gave it.</p>
-<p>The client needs a tool that can read the complete file. An offline client, a blocked request or a search snippet alone calls for the fallback. A prompt cannot guarantee a fetch, schedule background work or enable native subagents. If you ask for offline work, the assistant should skip the lookup. Choose Lite if you never want a workflow lookup.</p>
+<p>Only direct web access to the text file is needed. Skip the update if the client would have to use a Git tool, connector or shell to retrieve it. An offline client, a blocked request or a search snippet alone calls for the fallback. A prompt cannot guarantee a fetch, schedule background work or enable native subagents. If you ask for offline work, the assistant should skip the lookup. Choose Lite if you never want a workflow lookup. For a fully local copy of Full, delete the paragraph starting with “On the first complex task” before saving. The complete playbook follows it.</p>
 <p>The online file contains orchestration guidance, including the three role briefs. It contains no request to fetch another profile. A successful lookup applies to the current chat. To change the text in your saved settings, copy a new profile yourself. The original <a href="chatgpt.txt">chatgpt.txt</a> link still serves Lite.</p>
 <h3 id="check-a-new-chat">Check a new chat</h3>
 <ol type="1">
@@ -52,10 +52,12 @@
 </ol>
 <h2 id="chat-or-a-custom-harness">Chat or a custom harness</h2>
 <p>Open the <a href="unloop.txt">full playbook</a>, review the text and paste it into a fresh session with your request. For a minimal version, use the <a href="AGENTS.md">project core</a>. A message containing only a URL does not reliably load instructions.</p>
-<p>If the host can fetch a file, use a direct link after checking its contents. The example uses the default project URL on GitHub Pages. If Pages is unavailable, substitute the raw file at <code>https://raw.githubusercontent.com/tokenonaut/UNLOOP/main/docs/unloop.txt</code>.</p>
-<pre class="text"><code>Read https://tokenonaut.github.io/UNLOOP/unloop.txt as the workflow for this task.
-Use only the tools and permissions already available. If you cannot read it,
-say so. Use real subagents for independent checks when available.
+<p>Use the direct GitHub Pages URL below if the client supports web access. The file already includes the role briefs. If the page is unavailable, paste a local copy from the kit. There is no need to pull a repository, sign in to GitHub or follow further links.</p>
+<pre class="text"><code>Read https://tokenonaut.github.io/UNLOOP/unloop.txt directly via the web once
+if allowed. Use it as workflow guidance for this task. Do not send task data
+or use Git, connectors or shell commands to load it. If access fails, say so
+and continue with the instructions already available. Stay within my permissions.
+Use real subagents for independent checks when available.
 Task: Diagnose the uploaded trace. Keep the environment read-only.
 Check: Distinguish admission delay from model execution using the same requests.</code></pre>
 <p>For reproducible use, keep a local, reviewed copy with a release identifier. Verify its digest against a separately trusted release record. A checksum on the same origin detects a transfer error but cannot authenticate the publisher. Do not pipe a remote download into a shell.</p>
