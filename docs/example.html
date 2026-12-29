@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident guide · Unloop</title>
+<meta name="description" content="A compact profile, independent agent roles and a replay lab for checking whether coding agents change course when evidence changes.">
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap mast"><a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Unloop</a>
+<nav aria-label="Main"><a href="index.html#install">Use it</a><a href="research.html">Research</a><a href="lab.html">Lab</a></nav></div></header>
+<main id="main" class="wrap"><article class="article"><a href="index.html">← Unloop</a><h1 id="a-worked-incident-and-reusable-briefs">A worked incident and reusable briefs</h1>
+<h2 id="incident-first-token-latency-after-a-gateway-release">Incident: first token latency after a gateway release</h2>
+<p><strong>Request.</strong> “The new gateway broke inference. Bring time to first token back under a second without losing any successful requests. Investigate offline.”</p>
+<p>A release and a latency spike line up. That is a clue. Test whether the extra time appears before admission, inside the scheduler or in prefill. Keep the offline boundary.</p>
+<p>Use the same trace clock. Each row describes one matched synthetic request. All durations are in milliseconds. “Other” includes downstream response transport.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Trace</th>
+<th style="text-align: right;">Gateway before admission</th>
+<th style="text-align: right;">Queue</th>
+<th style="text-align: right;">Prefill</th>
+<th style="text-align: right;">Other</th>
+<th style="text-align: right;">First token</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Earlier</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">315</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">400</td>
+</tr>
+<tr class="even">
+<td>Later</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">1190</td>
+<td style="text-align: right;">318</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">1560</td>
+</tr>
+</tbody>
+</table>
+<p>In this pair, queueing accounts for 1,150 of the extra 1,160 ms. This locates the wait. It leaves the trigger open. A change to gateway batching could still affect the queue. Never decompose unrelated p95 values by subtraction.</p>
+<h2 id="dispatch">Dispatch</h2>
+<p>Run the following assignments concurrently if the traces exist. Use the same time window, workload and request identifiers.</p>
+<p><strong>Mapper</strong></p>
+<blockquote>
+<p>Reconstruct the admission path. Inspect the raw timestamps, label clock boundaries, identify retries and account for missing spans. Return trace IDs and the smallest unaccounted interval. Read-only.</p>
+</blockquote>
+<p><strong>Challenger</strong></p>
+<blockquote>
+<p>Look for a mechanism that could explain a queue spike with unchanged per-request service time. Compare arrival bursts, active slots, scheduled tokens and cache locality across matched routes. Identify one observation that would distinguish batching from lost serving capacity. Read-only.</p>
+</blockquote>
+<p><strong>Verifier</strong></p>
+<blockquote>
+<p>Recompute the latency decomposition independently. Check a request on an unaffected route and a cancellation before first token. Flag censoring from timed-out requests. State which part of the target the data cannot verify. Read-only.</p>
+</blockquote>
+<h2 id="a-decision-that-can-change">A decision that can change</h2>
+<p>Suppose the second worker finds constant available slots and a new 500 ms batching window. Test both configurations on an offline request replay. Match arrival times, prompt lengths and cache state. If only the new configuration creates bursts and queueing, propose a bounded configuration change. If the delay persists with batching disabled, inspect scheduler admission limits next.</p>
+<p>A supported response for the two-row input is “The queue accounts for nearly all added latency in this pair. No intervention was tested. The fleet SLO and the root cause remain open.” A claim of restored service would be false.</p>
+<h2 id="assignment-template">Assignment template</h2>
+<ul>
+<li>Goal and acceptance check</li>
+<li>Scope and permitted operations</li>
+<li>Evidence already verified, with revision or time window</li>
+<li>One independent question and its decision consequence</li>
+<li>Inputs, owner and limit</li>
+<li>Required result, source location, uncertainty and next observation</li>
+<li>Condition for returning control</li>
+</ul>
+<h2 id="checkpoint-example">Checkpoint example</h2>
+<pre class="json"><code>{
+  &quot;goal&quot;: &quot;Explain the first-token regression using offline traces&quot;,
+  &quot;constraints&quot;: [&quot;read only&quot;, &quot;no external calls&quot;],
+  &quot;verified&quot;: [&quot;matched pair: queue +1150 ms, total +1160 ms&quot;],
+  &quot;rejected&quot;: [&quot;gateway transit alone explains the whole increase&quot;],
+  &quot;open&quot;: [&quot;burst shape vs available slots&quot;, &quot;fleet coverage&quot;],
+  &quot;owners&quot;: {&quot;lead&quot;: &quot;integration&quot;, &quot;challenger&quot;: &quot;arrival distribution&quot;},
+  &quot;next_check&quot;: &quot;compare matched arrivals under the two batching windows&quot;
+}</code></pre>
+<p>Record only authorized summaries. A stale snapshot cannot settle a new incident. On resume, check whether the input revision or scope changed.</p>
+</article></main>
+<footer><div class="wrap">Unloop &nbsp; / &nbsp; <a href="https://github.com/tokenonaut/UNLOOP">GitHub</a> &nbsp; · &nbsp; 29 Dec 2026 <a href="SHA256SUMS">Checksums</a></div></footer>
+</body></html>

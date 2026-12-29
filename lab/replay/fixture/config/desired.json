@@ -1,0 +1,7 @@
+{
+  "image": "ingest:1.9.4",
+  "log_level": "info",
+  "proxy_deadline_ms": 500,
+  "workers": 2,
+  "upload_limit_mib": {"public": 1, "partner": 1}
+}

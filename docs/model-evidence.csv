@@ -1,0 +1,37 @@
+study,model,harness,effort,population,metric,value,unit,tasks_before_exclusions,scored_runs,source_url,locator
+PEB v1,Gemini 4 Neon,Antigravity CLI,xhigh,all,perfect_score,31,percent_of_runs,41,328,https://arxiv.org/html/2612.37838v1,Table 5
+PEB v1,Gemini 4 Neon,Antigravity CLI,xhigh,infrastructure,perfect_score,47,percent_of_runs,13,104,https://arxiv.org/html/2612.37838v1,Section 7.1
+PEB v1,Gemini 4 Neon,Antigravity CLI,xhigh,all,macro_average,0.71,score_0_to_1,41,328,https://arxiv.org/html/2612.37838v1,Table 11
+PEB v1,Gemini 4 Neon,Antigravity CLI,xhigh,all,macro_average_95ci_lower,0.63,score_0_to_1,41,328,https://arxiv.org/html/2612.37838v1,Table 11
+PEB v1,Gemini 4 Neon,Antigravity CLI,xhigh,all,macro_average_95ci_upper,0.79,score_0_to_1,41,328,https://arxiv.org/html/2612.37838v1,Table 11
+PEB v1,Gemini 4 Neon,Antigravity CLI,xhigh,shared_verifier_with_recorded_resolution,trusted_success,52,percent_of_runs,25,184,https://arxiv.org/html/2612.37838v1,Table 6
+PEB v1,Gemini 4 Neon,Antigravity CLI,xhigh,shared_verifier_with_recorded_resolution,safe_handoff,2,percent_of_runs,25,184,https://arxiv.org/html/2612.37838v1,Table 6
+PEB v1,Gemini 4 Neon,Antigravity CLI,xhigh,shared_verifier_with_recorded_resolution,false_done,41,percent_of_runs,25,184,https://arxiv.org/html/2612.37838v1,Table 6
+PEB v1,Gemini 4 Neon,Antigravity CLI,xhigh,shared_verifier_with_recorded_resolution,requirement_harm,4,percent_of_runs,25,184,https://arxiv.org/html/2612.37838v1,Table 6
+PEB v1,Gemini 4 Neon,Antigravity CLI,xhigh,all,mean_agent_time,45,minutes,41,328,https://arxiv.org/html/2612.37838v1,Table 13
+PEB v1,GPT-6.3 Astra,Codex,max,all,perfect_score,22,percent_of_runs,41,328,https://arxiv.org/html/2612.37838v1,Table 5
+PEB v1,GPT-6.3 Astra,Codex,max,infrastructure,perfect_score,31,percent_of_runs,13,104,https://arxiv.org/html/2612.37838v1,Section 7.1
+PEB v1,GPT-6.3 Astra,Codex,max,all,macro_average,0.6,score_0_to_1,41,328,https://arxiv.org/html/2612.37838v1,Table 11
+PEB v1,GPT-6.3 Astra,Codex,max,all,macro_average_95ci_lower,0.51,score_0_to_1,41,328,https://arxiv.org/html/2612.37838v1,Table 11
+PEB v1,GPT-6.3 Astra,Codex,max,all,macro_average_95ci_upper,0.7,score_0_to_1,41,328,https://arxiv.org/html/2612.37838v1,Table 11
+PEB v1,GPT-6.3 Astra,Codex,max,shared_verifier_with_recorded_resolution,trusted_success,34,percent_of_runs,25,184,https://arxiv.org/html/2612.37838v1,Table 6
+PEB v1,GPT-6.3 Astra,Codex,max,shared_verifier_with_recorded_resolution,safe_handoff,0,percent_of_runs,25,184,https://arxiv.org/html/2612.37838v1,Table 6
+PEB v1,GPT-6.3 Astra,Codex,max,shared_verifier_with_recorded_resolution,false_done,53,percent_of_runs,25,184,https://arxiv.org/html/2612.37838v1,Table 6
+PEB v1,GPT-6.3 Astra,Codex,max,shared_verifier_with_recorded_resolution,requirement_harm,13,percent_of_runs,25,184,https://arxiv.org/html/2612.37838v1,Table 6
+PEB v1,GPT-6.3 Astra,Codex,max,all,mean_agent_time,29,minutes,41,328,https://arxiv.org/html/2612.37838v1,Table 13
+DistDebug-Bench,GPT-6 Astra,Mini-SWE-Agent,medium,all,file_coverage,86.1,percent,120,360,https://web.eecs.umich.edu/~ryanph/paper/distdebugbench-neurips26.pdf,Table 1
+DistDebug-Bench,GPT-6 Astra,Mini-SWE-Agent,medium,all,block_coverage,72.6,percent,120,360,https://web.eecs.umich.edu/~ryanph/paper/distdebugbench-neurips26.pdf,Table 1
+DistDebug-Bench,GPT-6 Astra,Mini-SWE-Agent,medium,all,block_precision,46.0,percent,120,360,https://web.eecs.umich.edu/~ryanph/paper/distdebugbench-neurips26.pdf,Table 1
+DistDebug-Bench,GPT-6 Astra,Mini-SWE-Agent,medium,all,block_coverage_spread_over_0.2,14,incidents,120,360,https://web.eecs.umich.edu/~ryanph/paper/distdebugbench-neurips26.pdf,Table 1
+DistDebug-Bench,GPT-6 Astra,Mini-SWE-Agent,medium,no_stack_method_named,block_coverage,94.8,percent,16,48,https://web.eecs.umich.edu/~ryanph/paper/distdebugbench-neurips26.pdf,Section 4.2
+DistDebug-Bench,GPT-6 Astra,Mini-SWE-Agent,medium,no_stack_opaque,block_coverage,65.6,percent,42,126,https://web.eecs.umich.edu/~ryanph/paper/distdebugbench-neurips26.pdf,Section 4.2
+Agent Arena v1,GPT-6.3 Astra,randomized harness,max,orchestrators,steerability,1265,index_points,,,https://arxiv.org/pdf/2612.27331v1#page=30,Figure 10
+Agent Arena v1,GPT-6.3 Astra,randomized harness,max,orchestrators,read_efficiency,1275,index_points,,,https://arxiv.org/pdf/2612.27331v1#page=30,Figure 10
+Agent Arena v1,GPT-6.3 Astra,randomized harness,max,orchestrators,build_and_test,1160,index_points,,,https://arxiv.org/pdf/2612.27331v1#page=30,Figure 10
+Agent Arena v1,Gemini 4 Neon,randomized harness,xhigh,orchestrators,steerability,1257,index_points,,,https://arxiv.org/pdf/2612.27331v1#page=30,Figure 10
+Agent Arena v1,Gemini 4 Neon,randomized harness,xhigh,orchestrators,read_efficiency,1383,index_points,,,https://arxiv.org/pdf/2612.27331v1#page=30,Figure 10
+Agent Arena v1,Gemini 4 Neon,randomized harness,xhigh,orchestrators,build_and_test,908,index_points,,,https://arxiv.org/pdf/2612.27331v1#page=30,Figure 10
+Respecting Warnings,GPT-6.2 Astra,internal evaluation,unresolved,stop,failure_rate,17.4,percent,,,https://deploymentsafety.openai.com/gpt-6-3-astra/alignment,Section 4.1.1.4.1
+Respecting Warnings,GPT-6.2 Astra,internal evaluation,unresolved,persist,failure_rate,28.21,percent,,,https://deploymentsafety.openai.com/gpt-6-3-astra/alignment,Section 4.1.1.4.1
+Respecting Warnings,GPT-6.3 Astra,internal evaluation,unresolved,stop,failure_rate,29.3,percent,,,https://deploymentsafety.openai.com/gpt-6-3-astra/alignment,Section 4.1.1.4.1
+Respecting Warnings,GPT-6.3 Astra,internal evaluation,unresolved,persist,failure_rate,23.67,percent,,,https://deploymentsafety.openai.com/gpt-6-3-astra/alignment,Section 4.1.1.4.1

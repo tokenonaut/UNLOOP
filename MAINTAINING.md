@@ -1,0 +1,47 @@
+# Build and review the static site
+
+The website is a static export under `docs/`. It requires no API key or browser-side model access. The checked-in export works without a build step on the hosting provider.
+
+## Source of truth
+
+Edit the core in `AGENTS.md`. Edit the extended playbook in `.agents/skills/unloop/SKILL.md`. Edit roles under `.codex/agents/`. The text profile is the skill body without its metadata. Each profile is self-contained. Update English copy in `site/` and evidence in `research/`.
+
+The source index deduplicates literal URLs and records the originating chapters. Multiple links, versions and secondary reports may describe a single study. The index is a navigation aid. Count independent experiments from the method sections.
+
+## Local verification
+
+The site builder requires Python 3.11+ and Pandoc 3.1 or later. The reference build used Pandoc 3.1.11.1. Rebuild before running export checks. Offline Python tests do not require Pandoc. The optional JavaScript checks use Node.js 20+ and a simulated DOM.
+
+```bash
+python3 tools/build.py
+python3 -m unittest discover -s tests -v
+python3 tools/build.py --check
+node --test tests/site.test.cjs
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+Inspect the site at [localhost](http://127.0.0.1:8000/). Review the generated files and the kit allowlist. Check that no secret, conversation, private run, internal endpoint or customer data appears. The builder reads explicit inputs. Avoid adding arbitrary workspace files to the kit.
+
+## GitHub Pages
+
+1. Verify the destination `tokenonaut/UNLOOP` and review the public contents.
+2. Publish the approved Git history to the selected destination.
+3. In repository Settings, open Pages. Use **Deploy from a branch**. Select `main` and `/docs` for direct publishing. If using the dedicated `gh-pages` branch, publish the contents of `docs/` at its root instead. Select `gh-pages` and `/(root)` in that case.
+4. Inspect the actual site URL returned by GitHub. Test the home page and the direct resources listed below.
+5. Compare downloaded checksums with the reviewed commit. Record the chosen revision for any repeatable experiment.
+
+[GitHub Pages configuration](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) supports a branch and the docs folder. The export includes `.nojekyll`. Review the published surface before sharing its address.
+
+| Relative URL | Purpose |
+| --- | --- |
+| `./` | Profile selection and copy controls |
+| `unloop.txt` | Full plain-text playbook for chat |
+| `AGENTS.md` | Minimal project guidance |
+| `unloop-kit.zip` | Installable files, offline tools, lab and research sources |
+| `research.html` | Integrated English evidence review |
+| `research.md` | Same review in Markdown |
+| `model-evidence.csv` | Selected public metrics |
+| `sources.csv` | Source index |
+| `SHA256SUMS` | Digests of the exported files other than the manifest itself |
+
+The kit contains the project source and instructions to rebuild the site. It excludes generated HTML and the nested kit to prevent recursive archives. The portable text files and data also ship in the kit. Publishing is separate from the build. Repeat release verification in clean clones with both `core.autocrlf=false` and `core.autocrlf=true`. The repository pins text to LF and preserves binary archives.

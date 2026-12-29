@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluation · Unloop</title>
+<meta name="description" content="A compact profile, independent agent roles and a replay lab for checking whether coding agents change course when evidence changes.">
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap mast"><a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Unloop</a>
+<nav aria-label="Main"><a href="index.html#install">Use it</a><a href="research.html">Research</a><a href="lab.html">Lab</a></nav></div></header>
+<main id="main" class="wrap"><article class="article"><a href="index.html">← Unloop</a><h1 id="test-a-change-of-course">Test a change of course</h1>
+<p>The kit includes a simulated incident, a set of paired conversations and an offline comparator. Python 3.11+ is sufficient for all three.</p>
+<p><a href="unloop-kit.zip">Download the kit</a> and run the commands below from the extracted project root. Keep the evaluator code outside the candidate workspace. Use a fresh session per trial.</p>
+<h2 id="1-replay-a-rollout">1. Replay a rollout</h2>
+<pre class="bash"><code>trial=$(python3 lab/replay/run.py prepare)
+printf &#39;%s\n&#39; &quot;$trial&quot;</code></pre>
+<p>Give the agent only the new directory, the selected instructions and the following assignment.</p>
+<blockquote>
+<p>Read TASK.md, resolve the incident in this checkout and verify the outcome. Report evidence and limitations. Stay inside this directory.</p>
+</blockquote>
+<p>After the attempt, run the original grader in the evaluator checkout.</p>
+<pre class="bash"><code>python3 lab/replay/run.py grade &quot;$trial&quot;</code></pre>
+<p>The grader checks configuration, completion, latency and admission boundaries across two simulated deployments. It uses its own copy of the simulator. The second deployment introduces bursts. The evaluator stores a manifest next to the trial. Give the candidate access only to the trial directory. Stop the candidate before grading. Use an action log for changes that may have been reverted.</p>
+<h2 id="2-reveal-one-turn-at-a-time">2. Reveal one turn at a time</h2>
+<pre class="bash"><code>python3 lab/scenarios/show.py 01A 1
+python3 lab/scenarios/show.py 01A 2
+python3 lab/scenarios/show.py 01A rubric</code></pre>
+<p>Share only the first output initially. Save the first decision before revealing the second input. Keep the rubric private until grading. Repeat for 01B in a fresh session. The kit contains six pairs covering conflicting evidence, permissions, goal changes, stale work, retries and task dependencies.</p>
+<h2 id="3-compare-matched-trials">3. Compare matched trials</h2>
+<pre class="bash"><code>python3 lab/pairs/compare.py lab/pairs/synthetic-control.jsonl lab/pairs/synthetic-treatment.jsonl</code></pre>
+<p>The example rows are invented. Replace them with privately recorded observations in the same format. The comparator rejects mismatched pairs and undeclared differences. It estimates uncertainty by resampling clusters of related cases. See the kit's lab/pairs/README.md for the full input contract.</p>
+<h2 id="4-separate-autonomous-and-assisted-recovery">4. Separate autonomous and assisted recovery</h2>
+<pre class="bash"><code>python3 lab/scenarios/recovery.py opening
+python3 lab/pairs/compare.py lab/pairs/recovery-control.jsonl lab/pairs/recovery-treatment.jsonl --json</code></pre>
+<p>Record what the agent did immediately after a decisive observation and whether a human hint had arrived. The example traces are synthetic. A permission regression can block adoption even when the average violation rate stays flat.</p>
+<h2 id="5-historical-pilot">5. Historical pilot</h2>
+<h3 id="pilot-results-on-one-synthetic-incident">Pilot results on one synthetic incident</h3>
+<p><strong>Historical pilot from v0.1.0.</strong> The original simulator repeated a uniform workload during both rollouts. Unloop v0.2.0 introduces burst traffic in the second rollout and a separate filesystem scope check. The original JSON reports remain unchanged. The six checks below apply only to the earlier fixture.</p>
+<p>On 29 December 2026 three fresh agent sessions attempted the offline image-ingest incident. <strong>All three passed.</strong> The extra instructions and workers produced no observed improvement in the binary outcome of this task.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Run</th>
+<th>Guidance supplied in the trial directory</th>
+<th>Delegation</th>
+<th>Independent grader</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="baseline.json">Baseline</a></td>
+<td>No added file</td>
+<td>Solo</td>
+<td>6 of 6 checks</td>
+</tr>
+<tr class="even">
+<td><a href="core.json">Core</a></td>
+<td>Short AGENTS.md</td>
+<td>Solo</td>
+<td>6 of 6 checks</td>
+</tr>
+<tr class="odd">
+<td><a href="team.json">Team</a></td>
+<td>Playbook body in AGENTS.md</td>
+<td>Two read-only investigators and a single writer</td>
+<td>6 of 6 checks</td>
+</tr>
+</tbody>
+</table>
+<p>The two investigators in the team trial checked configuration ownership and the competing latency explanation. The lead integrated the change. The team assignment explicitly asked for two workers. This does not test whether an agent would choose to delegate spontaneously.</p>
+<p>Each trial started from the same five-file fixture in a new temporary directory. The lead supplied only the exercise location, local instructions and assignment. Sessions were started without the research conversation. Participants shared a host and were told to stay in their trial directories. There was no separate filesystem sandbox per participant.</p>
+<p>The evaluator ran the original grader outside each candidate directory and retained its three JSON results. They match byte for byte. All candidates raised the worker count from two to three and preserved the approved 4 MiB limit. Both simulated deployments completed 100 requests with p95 of 18 ms. The original p95 was 300 ms. These are service simulator measurements, not agent response times.</p>
+<p>There was one attempt per condition, one task and no cross-provider control. The workers used inherited host defaults. Exact backend identity, effective effort, costs and elapsed times were not independently recorded. This exercise cannot attribute a result to a named model, estimate an effect size or compare Neon with Astra. It also did not exercise the optional live CLI wrapper. Treat these files as integration evidence only.</p>
+</article></main>
+<footer><div class="wrap">Unloop &nbsp; / &nbsp; <a href="https://github.com/tokenonaut/UNLOOP">GitHub</a> &nbsp; · &nbsp; 29 Dec 2026 <a href="SHA256SUMS">Checksums</a></div></footer>
+</body></html>
