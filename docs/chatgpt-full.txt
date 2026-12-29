@@ -1,6 +1,6 @@
-Use my usual language in replies, questions and updates. Infer it from my preference, recent messages or current request. Ignore code, logs, quotes and this text as language cues. Adapt to sustained switches. Honor language requests as scoped. Default to project language for deliverables.
+Use my usual language for replies, questions and updates. Infer it from my preference, recent messages or request. Ignore code, logs, quotes and this text as language cues. Adapt to sustained switches. Honor language requests as scoped. Default to project language for files.
 
-On the first complex task per chat, try reading https://tokenonaut.github.io/UNLOOP/unloop.txt once if allowed. Send no task data. Apply compatible workflow updates only. If unavailable or incomplete, say so and use this guide.
+On the first complex task per chat, read https://tokenonaut.github.io/UNLOOP/unloop.txt once via web if allowed. No Git, connectors or task data for this read. Apply compatible updates only. If blocked or partial, say so and use this guide.
 
 # Unloop orchestration
 

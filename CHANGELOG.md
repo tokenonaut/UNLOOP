@@ -1,5 +1,9 @@
 # Unloop releases
 
+## Unreleased
+
+- Use direct GitHub Pages downloads throughout the ChatGPT quick start. Full and Dynamic now explicitly exclude Git and connectors from the update request. The playbook includes the role briefs, so no further downloads are needed.
+
 ## v0.3.0 · 30 December 2026
 
 Choose one [ChatGPT profile](https://tokenonaut.github.io/UNLOOP/#install) and paste it into Custom Instructions. All three follow your usual conversation language and respect the language you request for a deliverable.

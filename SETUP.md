@@ -18,7 +18,7 @@ On web and desktop, open **Settings → Personalization → Custom instructions 
 
 Full and Dynamic ask ChatGPT to read [the current playbook](https://tokenonaut.github.io/UNLOOP/unloop.txt) once, before the first complex task in a chat. A greeting or a simple question can come first. The request uses the public URL alone. Both profiles instruct the assistant to keep task data out of that request and stay within the permissions you gave it.
 
-The client needs a tool that can read the complete file. An offline client, a blocked request or a search snippet alone calls for the fallback. A prompt cannot guarantee a fetch, schedule background work or enable native subagents. If you ask for offline work, the assistant should skip the lookup. Choose Lite if you never want a workflow lookup.
+Only direct web access to the text file is needed. Skip the update if the client would have to use a Git tool, connector or shell to retrieve it. An offline client, a blocked request or a search snippet alone calls for the fallback. A prompt cannot guarantee a fetch, schedule background work or enable native subagents. If you ask for offline work, the assistant should skip the lookup. Choose Lite if you never want a workflow lookup. For a fully local copy of Full, delete the paragraph starting with “On the first complex task” before saving. The complete playbook follows it.
 
 The online file contains orchestration guidance, including the three role briefs. It contains no request to fetch another profile. A successful lookup applies to the current chat. To change the text in your saved settings, copy a new profile yourself. The original [chatgpt.txt](docs/chatgpt.txt) link still serves Lite.
 
@@ -32,12 +32,14 @@ The online file contains orchestration guidance, including the three role briefs
 
 Open the [full playbook](docs/unloop.txt), review the text and paste it into a fresh session with your request. For a minimal version, use the [project core](docs/AGENTS.md). A message containing only a URL does not reliably load instructions.
 
-If the host can fetch a file, use a direct link after checking its contents. The example uses the default project URL on GitHub Pages. If Pages is unavailable, substitute the raw file at `https://raw.githubusercontent.com/tokenonaut/UNLOOP/main/docs/unloop.txt`.
+Use the direct GitHub Pages URL below if the client supports web access. The file already includes the role briefs. If the page is unavailable, paste a local copy from the kit. There is no need to pull a repository, sign in to GitHub or follow further links.
 
 ```text
-Read https://tokenonaut.github.io/UNLOOP/unloop.txt as the workflow for this task.
-Use only the tools and permissions already available. If you cannot read it,
-say so. Use real subagents for independent checks when available.
+Read https://tokenonaut.github.io/UNLOOP/unloop.txt directly via the web once
+if allowed. Use it as workflow guidance for this task. Do not send task data
+or use Git, connectors or shell commands to load it. If access fails, say so
+and continue with the instructions already available. Stay within my permissions.
+Use real subagents for independent checks when available.
 Task: Diagnose the uploaded trace. Keep the environment read-only.
 Check: Distinguish admission delay from model execution using the same requests.
 ```

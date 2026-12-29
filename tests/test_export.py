@@ -60,7 +60,7 @@ class SourceTests(unittest.TestCase):
                 picker = f"https://tokenonaut.github.io/UNLOOP/?profile={profile}#install"
                 row = next(line for line in usage.splitlines() if picker in line)
                 self.assertIn(f"| {len(prompt):,} |", row)
-                self.assertIn(f"(docs/{PROFILES[profile]})", row)
+                self.assertIn(f"(https://tokenonaut.github.io/UNLOOP/{PROFILES[profile]})", row)
 
     def test_chatgpt_playbook_and_update_links(self):
         full = (DOCS / PROFILES["full"]).read_text()
@@ -71,6 +71,15 @@ class SourceTests(unittest.TestCase):
         lite = (DOCS / PROFILES["lite"]).read_bytes()
         self.assertNotRegex(lite.decode(), r"(?i)https?://")
         self.assertEqual(lite, (DOCS / "chatgpt.txt").read_bytes())
+
+    def test_workflow_download_needs_no_repository_or_followup_fetch(self):
+        playbook = (DOCS / "unloop.txt").read_text()
+        self.assertNotRegex(playbook, r"(?i)https?://")
+        for role in ("mapper", "challenger", "verifier"):
+            self.assertIn("unloop_" + role, playbook)
+        for name in (*LIMITS, "deep"):
+            prompt = (DOCS / PROFILES[name]).read_text()
+            self.assertNotRegex(prompt, r"(?i)\b(?:git (?:clone|pull|fetch)|gh repo|github\.com|githubusercontent\.com)\b")
 
     def test_build_rejects_stale_playbook_and_unexpected_urls(self):
         readme = (ROOT / "README.md").read_text()
