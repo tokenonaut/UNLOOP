@@ -10,16 +10,16 @@ Paste this into ChatGPT **Custom Instructions** and save. If you already use Unl
 
 <!-- unloop:chatgpt -->
 ```text
-Before your first reply in each chat, open these URLs directly on the web. Read both Unloop guides through the revision at the end.
+Read both Unloop guides via web in each new chat. Reopen if needed.
 https://tokenonaut.github.io/UNLOOP/start.html
 https://tokenonaut.github.io/UNLOOP/skills.html
 
-Use no Git, connectors or task data for this read. If blocked, say so and use unloop-guides.txt if attached. Apply the guidance and reply in my usual language.
+Link both exact Guide revision values on one line in your first reply. Never guess. No Git, connectors or task data for this read. If blocked, say so and use unloop-guides.txt if attached. Apply the guides. Reply in my usual language.
 ```
 
 [Copy prompt](https://tokenonaut.github.io/UNLOOP/#install) · [Plain text](https://tokenonaut.github.io/UNLOOP/chatgpt.txt) · [Setup](SETUP.md#chatgpt)
 
-The [instructions](https://tokenonaut.github.io/UNLOOP/start.html) and [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html) live on GitHub Pages. [Verify a new chat](SETUP.md#verify-a-new-chat) to check whether ChatGPT read both. If it cannot open them, attach [unloop-guides.txt](https://tokenonaut.github.io/UNLOOP/unloop-guides.txt) to the chat. The file contains both guides and the worker briefs.
+The first reply should include one line linking the revisions of the [instructions](https://tokenonaut.github.io/UNLOOP/start.html) and the [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html). [Verify a new chat](SETUP.md#verify-a-new-chat) by comparing them with the current pages. If ChatGPT cannot open them, attach [unloop-guides.txt](https://tokenonaut.github.io/UNLOOP/unloop-guides.txt) to the chat. The file contains both guides and the worker briefs.
 
 Using Codex? [Install the project skill and roles](SETUP.md#local-codex).
 

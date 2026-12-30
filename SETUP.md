@@ -11,10 +11,10 @@ This depends on the client being able to read both pages. If web access is unava
 ### Verify a new chat
 
 1. Save the prompt. Start a new chat with customization and web access enabled. Leave out attachments, URLs and expected revisions. Ask a simple question such as *What is 23 plus 19?*
-2. Check the first response's web activity for both exact URLs. Then ask which guide revisions and final section headings were already available before that response. Forbid new lookups in this follow-up.
-3. Compare the answer with the ends of the two published pages. The [Check guide access](https://tokenonaut.github.io/UNLOOP/#install) panel lets you inspect both revisions in your browser. A browser check alone cannot show what ChatGPT read.
+2. Compare the two linked revisions in the first answer with the ends of the published pages. Open [Check guide access](https://tokenonaut.github.io/UNLOOP/#install) in your browser to see the current values. Check the source links and web activity if available.
+3. Test recall separately. Without allowing another lookup, ask for the role names and the rule for repeated attempts. If the chat loses the details, allow a follow-up read and check the result again.
 
-Count an automatic read only when both first-turn sources and both matching revisions are present. A later successful lookup checks access only. If the chat lacks activity details, record the automatic read as unverified. A correct answer to the arithmetic question tells you nothing about retrieval.
+Both matching revisions and sources in the first response are evidence of retrieval. A later lookup checks access only. Correct arithmetic alone tells you nothing about retrieval. Test with saved Custom Instructions separately from pasting the prompt into a message. The latter can verify a direct read without testing personalization. Neither test establishes that every future response will use the guidance.
 
 If either page is unavailable, download [unloop-guides.txt](docs/unloop-guides.txt) and attach it in the same chat. The file contains both guides in full. Download it again to refresh the snapshot. No GitHub account or change to the saved prompt is needed.
 

@@ -194,6 +194,9 @@ class ExportTests(unittest.TestCase):
         skills = skills_guide((DOCS / "unloop.txt").read_text())
         prompt = (DOCS / "chatgpt.txt").read_text()
         self.assertIn("unloop-guides.txt", prompt)
+        self.assertIn("both exact Guide revision values", prompt)
+        self.assertIn("in your first reply", prompt)
+        self.assertIn("Reopen if needed", prompt)
         snapshot = (DOCS / "unloop-guides.txt").read_text()
         for path, source in zip(GUIDES, (start, skills), strict=True):
             token = Path(path).stem + "-" + hashlib.sha256(source.encode()).hexdigest()[:12]

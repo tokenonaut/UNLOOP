@@ -1,10 +1,10 @@
 # Unloop instructions
 
-Read this page and the [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html) once before your first reply in a new chat. Use the guidance already in context on later turns. Answer the user's request directly. Skip setup commentary when both pages are available.
+Read this page and the [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html) before the first reply. On later turns, reuse the guidance while it is in context. If a necessary detail is missing, reopen only the relevant guide when web access is allowed. Answer the user's request directly.
 
 Use only the two public pages for online setup. Keep task details out of the requests. Respect the user's limits on web access. If either page is blocked or incomplete, name the gap briefly and continue. If the user supplied the combined file, use its two sections as an offline snapshot. Never claim a live read based on a search snippet, an attachment or an earlier chat.
 
-Each guide ends with its own revision. If asked to verify a read, report only the revisions you actually saw and where you read them. Keep these details out of ordinary replies.
+Each guide ends with its own revision. In the first reply, link the two revision values to their respective pages on one line. Report only revisions you actually read. Identify an offline copy as a snapshot. On later turns, skip the revision line unless the user asks.
 
 ## Language
 
