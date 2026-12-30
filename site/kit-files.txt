@@ -16,6 +16,7 @@ docs/research.md
 docs/unloop-guides.txt
 docs/unloop.txt
 examples/field-guide.md
+examples/upload-limits/SKILL.md
 lab/README.md
 lab/pairs/README.md
 lab/pairs/compare.py
@@ -55,11 +56,15 @@ site/summary.md
 site/unloop.svg
 tests/site.test.cjs
 tests/test_export.py
+tests/test_inheritance.py
 tests/test_install.py
 tests/test_pairs.py
 tests/test_replay.py
 tests/test_review.py
 tests/test_scenarios.py
+tests/test_specialists.py
 tools/build.py
 tools/install.py
 tools/review.py
+tools/roles.py
+tools/specialists.py

@@ -6,7 +6,11 @@ The website is a static export under `docs/`. It requires no API key or browser-
 
 The single ChatGPT prompt lives under **Usage** in `README.md`, immediately after `<!-- unloop:chatgpt -->`. The builder uses the same text in the website, download and kit. Keep it within 400 characters and put the two direct GitHub Pages URLs on their own lines. The older download URLs serve the same prompt for existing bookmarks.
 
-The builder combines `site/start.md` and `AGENTS.md` for the first page. It renders `.agents/skills/unloop/SKILL.md` without its metadata and includes the three read-only roles from `.codex/agents/` on the second page. Keep all required working instructions on these two static pages. A reader should never need to fetch repository files or run scripts to see them.
+The builder combines `site/start.md` and `AGENTS.md` for the first page. It renders `.agents/skills/unloop/SKILL.md` without its metadata on the second page. Keep all required working instructions on these two static pages. A reader should never need to fetch repository files or run scripts to see them.
+
+Edit `Worker rules` and `Worker briefs` in the bundled skill. Keep them as the final two level-two sections. Each role heading contains a code-formatted role name, followed by a one-line description, a blank line and its steps. The build writes three self-contained TOML files under `.codex/agents/`. A shared rule change affects every role. Changing one brief should affect only that role and the combined guide. Review generated diffs and commit them with the source. Never paste the lead's dispatch instructions into a worker role.
+
+The [specialist example](examples/upload-limits/SKILL.md) exercises the separate command-line export format. Only that public example is in the kit. An explicit local binding used during review must never enter the site build.
 
 The builder hashes each assembled Markdown guide before rendering. The first 12 hexadecimal characters of its SHA-256 digest identify the content in both HTML and the portable attachment. Layout changes alone leave that revision unchanged. For exact file integrity, use the full hashes in `SHA256SUMS`.
 

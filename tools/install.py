@@ -6,15 +6,24 @@ import sys
 import tempfile
 from pathlib import Path
 
+if __package__:
+    from .roles import NAMES, SKILL_FILE as SKILL, compile_roles, role_file
+else:
+    from roles import NAMES, SKILL_FILE as SKILL, compile_roles, role_file
+
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = Path(".agents/skills/unloop/SKILL.md")
-ROLES = [Path(f".codex/agents/unloop_{role}.toml") for role in ("mapper", "challenger", "verifier")]
+ROLES = [role_file(name) for name in NAMES]
 
 
 def preflight(target, entries):
     missing = []
+    skill = (ROOT / SKILL).read_bytes()
+    expected = {role_file(name): config.encode("utf-8")
+                for name, config in compile_roles(skill.decode("utf-8")).items()}
     for rel in entries:
-        body = (ROOT / rel).read_bytes()
+        body = skill if rel == SKILL else (ROOT / rel).read_bytes()
+        if rel in expected and body != expected[rel]:
+            raise ValueError(f"stale bundled role: {rel}. Rebuild the kit before installing.")
         path = target
         for part in rel.parts:
             path = path / part

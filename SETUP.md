@@ -60,6 +60,39 @@ Record the files listed by the installer. Remove only unchanged files that it ad
 
 If upgrading from Second Look v0.1.0, check `.agents/skills/second-look/` and `.codex/agents/sl_*.toml` against your previous installation record. The installer leaves those paths alone. Retire only old, unmodified files you recognize. Replace references to the previous skill with `$unloop`. Merge any custom `AGENTS.md` guidance by hand.
 
+## Skill inheritance
+
+The lead chooses which checks each worker needs. A worker can identify whether it received a method from the lead or read the original source itself. The transfer never grants a permission.
+
+| Environment | What the worker receives |
+| --- | --- |
+| ChatGPT with delegation | The lead sends a self-contained assignment from the [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html#skill-inheritance). Include the relevant steps even if the worker has no web access. |
+| Native Codex | Each installed role includes the shared worker rules and its own brief. Codex can inherit available skills. A fresh worker may still need the relevant steps or a reference it can actually open. |
+| CLI review | The runner takes one snapshot of all roles and requested specialist sections before the first call. The same role gets the same instructions on every recheck. |
+
+### Try a scoped skill
+
+Suppose p95 improved after an upload rollout. The mapper traces the effective limit. The challenger looks for an alternative explanation. Only the verifier needs the partner's boundary checks.
+
+```sh
+python3 tools/review.py --skill unloop_verifier=examples/upload-limits/SKILL.md "Did the rollout preserve the 4 MiB limit?"
+python3 tools/review.py --skill unloop_verifier=examples/upload-limits/SKILL.md --brief unloop_verifier "Did the rollout preserve the 4 MiB limit?"
+```
+
+Both commands work offline. The preview lists role revisions and specialist names and revisions. The second command prints the selected assignment, including your question and the exported guidance. A standalone verifier has no investigator reports yet. Switch only `--brief` to `unloop_mapper` and check that its specialist list is empty.
+
+For the example, compare responses at 4,194,304 and 4,194,305 bytes. If the new version rejects both sizes, faster errors can hide a regression. The verifier should compare matched successful requests and report rejections separately.
+
+### Share another skill
+
+Point `--skill ROLE=PATH` at a trusted local `slug/SKILL.md`. Paths resolve from your current directory. Repeat the flag to select another role or skill. The runner never scans the target project for specialist instructions. The host can still load its own project configuration.
+
+- Use a lowercase directory name with letters, digits and single hyphens, up to 64 characters. Reserve `unloop` for the bundled workflow. If present, front matter must include a plain matching `name`.
+- Write one exact `## Worker rules` heading. The export ends at the next level-one or level-two heading. Put a short, self-contained procedure here. Omit secrets, executable steps and references that require other files. The loader accepts a restricted Markdown format. Avoid fenced code, HTML and underlined headings.
+- Keep each source within 64 KiB. Each role can receive up to four distinct specialists totaling 4,096 UTF-8 bytes of exported guidance. Identical exports under one name count once. Conflicting definitions, unreadable sources or stale bundled roles stop the review before any model call.
+
+Role revisions identify the common rules and that role's instructions. Specialist revisions identify only the exported section. Editing a lead-only note leaves the specialist revision unchanged. Start a new review after changing a required method. Revision labels identify what was sent. Check the returned evidence to determine what the worker actually did.
+
 ## Optional read-only CLI review
 
 This path runs an explicit workflow instead of relying on the lead to delegate. It uses separate [Codex CLI sessions](https://learn.chatgpt.com/docs/non-interactive-mode), two concurrent investigators and one adjudicator. Each recheck adds a scoped probe and a new review. The default allows two rechecks, for up to seven CLI invocations. Set `--max-rechecks` from 0 to 3 to cap invocations at 3, 5, 7 or 9. Each session can make multiple provider requests. A repeated probe after text normalization ends the run as unresolved. Reworded requests may still consume the remaining budget.

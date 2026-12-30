@@ -11,8 +11,8 @@ Paste this into ChatGPT **Custom Instructions** and save. If you already use Unl
 <!-- unloop:chatgpt -->
 ```text
 Read both guides via web in each chat. Reopen if needed.
-https://tokenonaut.github.io/UNLOOP/start.html?v=0b820f4c
-https://tokenonaut.github.io/UNLOOP/skills.html?v=ca8741e3
+https://tokenonaut.github.io/UNLOOP/start.html?v=a64037a9
+https://tokenonaut.github.io/UNLOOP/skills.html?v=7deb2513
 
 Link both exact Guide revision values in your first reply. Never guess. No Git, connectors or task data for this read. If blocked, say so and use unloop-guides.txt if attached. Apply the guides. Reply in my usual language.
 ```
@@ -22,6 +22,18 @@ Link both exact Guide revision values in your first reply. Never guess. No Git, 
 The first reply should include one line linking the revisions of the [instructions](https://tokenonaut.github.io/UNLOOP/start.html) and the [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html). [Verify a new chat](SETUP.md#verify-a-new-chat) by comparing them with the current pages. If ChatGPT cannot open them, attach [unloop-guides.txt](https://tokenonaut.github.io/UNLOOP/unloop-guides.txt) to the chat. The file contains both guides and the worker briefs.
 
 Using Codex? [Install the project skill and roles](SETUP.md#local-codex).
+
+## Skill inheritance
+
+A worker can start with an empty chat and no web access. The lead supplies the shared rules, one role brief and the specialist checks needed for that assignment. The lead keeps responsibility for integration and permissions.
+
+Try a review where only the verifier checks the upload limit. Run this from the repository or kit root.
+
+```sh
+python3 tools/review.py --skill unloop_verifier=examples/upload-limits/SKILL.md "Did faster uploads preserve the 4 MiB limit?"
+```
+
+The offline preview shows `calls: 0` and lists `upload-limits` only under `unloop_verifier`. Add `--brief unloop_verifier` to see the actual assignment. [See how rules and revisions travel with each worker](SETUP.md#skill-inheritance).
 
 ## Try the offline lab
 

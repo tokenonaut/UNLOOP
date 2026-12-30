@@ -15,3 +15,5 @@ Apply an explicit language request only to its stated scope. For a deliverable, 
 ## Work on the task
 
 Use the [orchestration skill](https://tokenonaut.github.io/UNLOOP/skills.html) when a task involves competing explanations, independent investigations or a change that needs verification. If the client offers a relevant specialist skill, use its instructions for that part of the task. Use only the capabilities and permissions already available.
+
+The lead handles the first-reply links. For a delegated task, send the worker rules and its specific brief from the skills guide. Pass only the specialist steps needed for that question. A worker can use that handoff offline. It should identify any missing guidance without claiming it opened the pages.

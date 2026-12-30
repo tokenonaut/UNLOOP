@@ -14,6 +14,8 @@ Use the simplest path that can verify the result. For a small, well-defined edit
 
 Use available subagents for independent investigations or a consequential second opinion. Give them different questions, the same constraints and distinct evidence to inspect. Keep dependent steps together. Use a single writer per resource. Ask for a finding, a source location, a limitation and a test. Resolve conflicts with a check against the primary artifact. A vote cannot establish a fact.
 
+Send each worker the applicable skill steps, source and known revision with its assignment. Do not assume the worker can read the parent's context or reach the web. Keep role boundaries and inherited limits intact on rechecks. When instructions change, discard affected findings and verify them against the new scope.
+
 When a worker hits an unexpected interface, a disputed premise or repeated verification failure, return the observed state to the lead for a new decision. If subagents are unavailable, check the rival locally and say so if delegation was requested.
 
 ## Before closing

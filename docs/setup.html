@@ -42,6 +42,44 @@ Cite the smallest reproduction. Leave files unchanged.</code></pre>
 <h3 id="remove-or-update">Remove or update</h3>
 <p>Record the files listed by the installer. Remove only unchanged files that it added. Preserve any pre-existing instructions, local edits and unrelated files. Review each new version before replacing installed guidance. Reopen the session after changes.</p>
 <p>If upgrading from Second Look v0.1.0, check <code>.agents/skills/second-look/</code> and <code>.codex/agents/sl_*.toml</code> against your previous installation record. The installer leaves those paths alone. Retire only old, unmodified files you recognize. Replace references to the previous skill with <code>$unloop</code>. Merge any custom <code>AGENTS.md</code> guidance by hand.</p>
+<h2 id="skill-inheritance">Skill inheritance</h2>
+<p>The lead chooses which checks each worker needs. A worker can identify whether it received a method from the lead or read the original source itself. The transfer never grants a permission.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Environment</th>
+<th>What the worker receives</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ChatGPT with delegation</td>
+<td>The lead sends a self-contained assignment from the <a href="https://tokenonaut.github.io/UNLOOP/skills.html#skill-inheritance">skills guide</a>. Include the relevant steps even if the worker has no web access.</td>
+</tr>
+<tr class="even">
+<td>Native Codex</td>
+<td>Each installed role includes the shared worker rules and its own brief. Codex can inherit available skills. A fresh worker may still need the relevant steps or a reference it can actually open.</td>
+</tr>
+<tr class="odd">
+<td>CLI review</td>
+<td>The runner takes one snapshot of all roles and requested specialist sections before the first call. The same role gets the same instructions on every recheck.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="try-a-scoped-skill">Try a scoped skill</h3>
+<p>Suppose p95 improved after an upload rollout. The mapper traces the effective limit. The challenger looks for an alternative explanation. Only the verifier needs the partner's boundary checks.</p>
+<pre class="sh"><code>python3 tools/review.py --skill unloop_verifier=examples/upload-limits/SKILL.md &quot;Did the rollout preserve the 4 MiB limit?&quot;
+python3 tools/review.py --skill unloop_verifier=examples/upload-limits/SKILL.md --brief unloop_verifier &quot;Did the rollout preserve the 4 MiB limit?&quot;</code></pre>
+<p>Both commands work offline. The preview lists role revisions and specialist names and revisions. The second command prints the selected assignment, including your question and the exported guidance. A standalone verifier has no investigator reports yet. Switch only <code>--brief</code> to <code>unloop_mapper</code> and check that its specialist list is empty.</p>
+<p>For the example, compare responses at 4,194,304 and 4,194,305 bytes. If the new version rejects both sizes, faster errors can hide a regression. The verifier should compare matched successful requests and report rejections separately.</p>
+<h3 id="share-another-skill">Share another skill</h3>
+<p>Point <code>--skill ROLE=PATH</code> at a trusted local <code>slug/SKILL.md</code>. Paths resolve from your current directory. Repeat the flag to select another role or skill. The runner never scans the target project for specialist instructions. The host can still load its own project configuration.</p>
+<ul>
+<li>Use a lowercase directory name with letters, digits and single hyphens, up to 64 characters. Reserve <code>unloop</code> for the bundled workflow. If present, front matter must include a plain matching <code>name</code>.</li>
+<li>Write one exact <code>## Worker rules</code> heading. The export ends at the next level-one or level-two heading. Put a short, self-contained procedure here. Omit secrets, executable steps and references that require other files. The loader accepts a restricted Markdown format. Avoid fenced code, HTML and underlined headings.</li>
+<li>Keep each source within 64 KiB. Each role can receive up to four distinct specialists totaling 4,096 UTF-8 bytes of exported guidance. Identical exports under one name count once. Conflicting definitions, unreadable sources or stale bundled roles stop the review before any model call.</li>
+</ul>
+<p>Role revisions identify the common rules and that role's instructions. Specialist revisions identify only the exported section. Editing a lead-only note leaves the specialist revision unchanged. Start a new review after changing a required method. Revision labels identify what was sent. Check the returned evidence to determine what the worker actually did.</p>
 <h2 id="optional-read-only-cli-review">Optional read-only CLI review</h2>
 <p>This path runs an explicit workflow instead of relying on the lead to delegate. It uses separate <a href="https://learn.chatgpt.com/docs/non-interactive-mode">Codex CLI sessions</a>, two concurrent investigators and one adjudicator. Each recheck adds a scoped probe and a new review. The default allows two rechecks, for up to seven CLI invocations. Set <code>--max-rechecks</code> from 0 to 3 to cap invocations at 3, 5, 7 or 9. Each session can make multiple provider requests. A repeated probe after text normalization ends the run as unresolved. Reworded requests may still consume the remaining budget.</p>
 <p>Preview without contacting a model.</p>

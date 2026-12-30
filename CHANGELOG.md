@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add [skill inheritance](SETUP.md#skill-inheritance). Build all three native roles from the shared worker rules and individual briefs in one skill. Give workers the steps they need even when they cannot access the web.
+- Keep one review snapshot across initial calls and rechecks. Use `--skill ROLE=PATH` for scoped specialist guidance and `--brief ROLE` to inspect an assignment offline. Reject conflicting skill definitions and stale role files before dispatch.
 - Ask for linked revisions in the first reply. Refresh the public cache key for each changed guide when building the prompt.
 - Give each guide a revision, publish a sitemap and add a browser check for both pages. Provide [one attachment](https://tokenonaut.github.io/UNLOOP/unloop-guides.txt) for chats that cannot read the URLs. See [how to verify a new chat](SETUP.md#verify-a-new-chat).
 - Replace the prompt picker with one short [ChatGPT prompt](https://tokenonaut.github.io/UNLOOP/chatgpt.txt). Replace any previous Unloop text in Custom Instructions.

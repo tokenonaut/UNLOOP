@@ -7,20 +7,23 @@ import html
 import io
 import re
 import subprocess
-import tomllib
 import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
+if __package__:
+    from .roles import NAMES as ROLES, SKILL_FILE, compile_roles, role_file
+else:
+    from roles import NAMES as ROLES, SKILL_FILE, compile_roles, role_file
+
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ".agents/skills/unloop/SKILL.md"
+SKILL = SKILL_FILE.as_posix()
 PAGES = "https://tokenonaut.github.io/UNLOOP/"
 GUIDES = [PAGES + "start.html", PAGES + "skills.html"]
 GUIDE_DESCRIPTIONS = {
     "start": "Choose the user's language, test competing explanations and verify the outcome with Unloop.",
     "skills": "Use the Unloop orchestration skill to delegate, recover and verify with mapper, challenger and verifier briefs.",
 }
-ROLES = ("unloop_mapper", "unloop_challenger", "unloop_verifier")
 PAPERS = ["research/" + name + ".md" for name in ("identity", "cognition", "orchestration", "method")]
 REVIEW_DATES = {
     "https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions": "2026-12-30",
@@ -53,16 +56,8 @@ def skills_guide(playbook):
     """Publish the actual skill and all three role briefs without additional lookups."""
     heading, body = playbook.split("\n", 1)
     links = " · ".join(f"[{role.removeprefix('unloop_').title()}](#{role})" for role in ROLES)
-    sections = [heading, f"[Instructions](start.html) · [Recovery](#4-recover) · {links}",
-                body.strip(), "## Worker briefs",
-                "These instructions apply only to the assigned worker. The lead retains "
-                "responsibility for the result. If no workers are available, use the "
-                "questions above to check your own work."]
-    for name in ROLES:
-        role = tomllib.loads(read(f".codex/agents/{name}.toml"))
-        if role["name"] != name:
-            raise ValueError(f"unexpected role name in {name}.toml")
-        sections.extend([f"### `{name}`", role["developer_instructions"].strip()])
+    sections = [heading, "[Instructions](start.html) · [Skill inheritance](#skill-inheritance) · "
+                f"[Recovery](#4-recover) · [Worker rules](#worker-rules) · {links}", body.strip()]
     return "\n\n".join(sections) + "\n"
 
 
@@ -153,6 +148,8 @@ def generate():
 
     core = read("AGENTS.md")
     deep = read(SKILL).split("\n---\n", 1)[1].lstrip()
+    for name, config in compile_roles(deep).items():
+        data[role_file(name).as_posix()] = config.encode("utf-8")
     start = read("site/start.md").replace(GUIDES[1], "skills.html")
     start += "\n" + core.removeprefix("# Unloop\n").lstrip()
     guides = {"start": start, "skills": skills_guide(deep)}

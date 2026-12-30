@@ -12,7 +12,7 @@ For a behavior report, a useful question is *what observation would change the r
 
 ## Make a change
 
-Edit the [short prompt](../README.md#usage) in its marked block. Keep working instructions in [the core](../AGENTS.md), the [skill](../.agents/skills/unloop/SKILL.md) and its role files. The [homepage template](../site/index.html) lives in `site/`. Rebuild the static pages and kit with the [maintenance guide](../MAINTAINING.md).
+Edit the [short prompt](../README.md#usage) in its marked block. Keep working instructions in [the core](../AGENTS.md) and the [skill](../.agents/skills/unloop/SKILL.md). The build generates the native role files from the skill's worker rules and briefs. The [homepage template](../site/index.html) lives in `site/`. Rebuild the roles, static pages and kit with the [maintenance guide](../MAINTAINING.md).
 
 Run the offline tests from the repository root with Python 3.11 or newer.
 
