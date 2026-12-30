@@ -18,10 +18,10 @@
 <h3 id="verify-a-new-chat">Verify a new chat</h3>
 <ol type="1">
 <li>Save the prompt. Start a new chat with customization and web access enabled. Leave out attachments, URLs and expected revisions. Ask a simple question such as <em>What is 23 plus 19?</em></li>
-<li>Check the first response's web activity for both exact URLs. Then ask which guide revisions and final section headings were already available before that response. Forbid new lookups in this follow-up.</li>
-<li>Compare the answer with the ends of the two published pages. The <a href="https://tokenonaut.github.io/UNLOOP/#install">Check guide access</a> panel lets you inspect both revisions in your browser. A browser check alone cannot show what ChatGPT read.</li>
+<li>Compare the two linked revisions in the first answer with the ends of the published pages. Open <a href="https://tokenonaut.github.io/UNLOOP/#install">Check guide access</a> in your browser to see the current values. Check the source links and web activity if available.</li>
+<li>Test recall separately. Without allowing another lookup, ask for the role names and the rule for repeated attempts. If the chat loses the details, allow a follow-up read and check the result again.</li>
 </ol>
-<p>Count an automatic read only when both first-turn sources and both matching revisions are present. A later successful lookup checks access only. If the chat lacks activity details, record the automatic read as unverified. A correct answer to the arithmetic question tells you nothing about retrieval.</p>
+<p>Both matching revisions and sources in the first response are evidence of retrieval. A later lookup checks access only. Correct arithmetic alone tells you nothing about retrieval. Test with saved Custom Instructions separately from pasting the prompt into a message. The latter can verify a direct read without testing personalization. Neither test establishes that every future response will use the guidance.</p>
 <p>If either page is unavailable, download <a href="unloop-guides.txt">unloop-guides.txt</a> and attach it in the same chat. The file contains both guides in full. Download it again to refresh the snapshot. No GitHub account or change to the saved prompt is needed.</p>
 <h2 id="local-codex">Local Codex</h2>
 <p>The <a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">instruction guide</a> explains how Codex loads project guidance. A nearby override can change what applies. The <a href="https://learn.chatgpt.com/docs/build-skills">skill guide</a> describes discovery from <code>.agents/skills</code>. The <a href="https://learn.chatgpt.com/docs/agent-configuration/subagents">subagent guide</a> specifies the role file fields and host limits.</p>
