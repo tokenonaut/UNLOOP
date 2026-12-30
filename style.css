@@ -51,6 +51,10 @@ pre,code{font:14px/1.55 var(--mono)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;margin:0}
 #status,.note,footer{color:var(--grey);font-size:14px}
 #status{min-height:32px;padding:5px 0}
+#access{margin-bottom:18px;border-block:1px solid var(--rule)}
+#access summary{padding:10px 0;color:var(--green);font-size:15px;font-weight:600;cursor:pointer}
+#access p{margin-bottom:8px}
+#access [role=status]{font:14px/1.7 var(--mono);overflow-wrap:anywhere;padding-bottom:14px}
 @media(max-width:375px){#prompt{padding:14px}#copy{width:100%}}
 .plot{margin:28px 0;padding:24px}
 .plot h3{margin:0 0 24px;font-size:18px;letter-spacing:-.015em}
