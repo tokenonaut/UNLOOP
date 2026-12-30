@@ -27,7 +27,8 @@ let checkNumber = 0;
 async function checkGuide(name, title, lastSection) {
   let status = '';
   try {
-    const response = await fetch(name + '.html', {
+    const url = document.getElementById(name + '-link').getAttribute('href');
+    const response = await fetch(url, {
       mode: 'same-origin', cache: 'no-store', credentials: 'omit',
       redirect: 'error', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10000)
     });
