@@ -2,9 +2,11 @@
 
 ## ChatGPT
 
-[Copy the prompt](https://tokenonaut.github.io/UNLOOP/#install) or open [chatgpt.txt](docs/chatgpt.txt). Replace any older Unloop text and keep your other preferences. On web or desktop, open **Settings → Personalization → Custom instructions → ChatGPT**. On mobile, open **Settings → Customize ChatGPT**. Enable customization, paste the text and save. See the [official instructions](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions) if the settings differ.
+[Copy the prompt](https://tokenonaut.github.io/UNLOOP/#install) or open [chatgpt.txt](docs/chatgpt.txt). On web or desktop, open **Settings → Personalization → Custom instructions → ChatGPT**. On mobile, open **Settings → Customize ChatGPT**. Enable customization, paste the text once and save. Keep your other preferences. See the [official instructions](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions) if the settings differ.
 
-Start a new chat. The prompt asks ChatGPT to open the [instructions](https://tokenonaut.github.io/UNLOOP/start.html) and [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html) before its first reply, even for a greeting. Both pages contain the guidance directly. The second page includes the orchestration skill and role briefs. No repository checkout, GitHub sign-in or background polling is needed.
+**How updates reach you.** In each new chat, the prompt asks ChatGPT to open the [current index](https://tokenonaut.github.io/UNLOOP/live.html) and read the pair it links before answering. Each deployment publishes the full [instructions](https://tokenonaut.github.io/UNLOOP/start.html) and [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html), including worker briefs. When either guide changes, the index updates both links together. The saved prompt stays the same. No checkout, GitHub sign-in or background polling is needed.
+
+**Already using Unloop?** If the prompt includes `live.html`, leave it alone. Older links, including URLs with `?v=`, still open the live files. To make the index the first stop, replace only the old Unloop block once. Open a new chat to pick up a deployment. An ongoing conversation can reuse its earlier copy until you request a fresh read.
 
 This depends on the client being able to read both pages. If web access is unavailable or you have disabled it, the assistant should mention the limitation briefly and continue. Native delegation also depends on the tools available in that chat. A single assistant can perform the checks in sequence.
 
@@ -16,7 +18,7 @@ This depends on the client being able to read both pages. If web access is unava
 
 Both matching revisions and sources in the first response are evidence of retrieval. A later lookup checks access only. Correct arithmetic alone tells you nothing about retrieval. Test with saved Custom Instructions separately from pasting the prompt into a message. The latter can verify a direct read without testing personalization. Neither test establishes that every future response will use the guidance.
 
-The two addresses include a public cache key. Previously saved URLs still point to the live pages, but a client can return a cached copy after a deployment. If the revisions differ, copy the current prompt again and start a fresh chat. Updates to the website cannot rewrite your saved settings.
+The **Guide set** should match on the index and both pages. If it differs, the reader should reopen the index and follow its links once, then report any remaining mismatch. A cache can serve three matching older copies. If the revisions disagree with your browser, try a fresh read later without editing Custom Instructions.
 
 If either page is unavailable, download [unloop-guides.txt](docs/unloop-guides.txt) and attach it in the same chat. The file contains both guides in full. Download it again to refresh the snapshot. No GitHub account or change to the saved prompt is needed.
 

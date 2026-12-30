@@ -4,9 +4,9 @@
 
 - Add [skill inheritance](SETUP.md#skill-inheritance). Build all three native roles from the shared worker rules and individual briefs in one skill. Give workers the steps they need even when they cannot access the web.
 - Keep one review snapshot across initial calls and rechecks. Use `--skill ROLE=PATH` for scoped specialist guidance and `--brief ROLE` to inspect an assignment offline. Reject conflicting skill definitions and stale role files before dispatch.
-- Ask for linked revisions in the first reply. Refresh the public cache key for each changed guide when building the prompt.
+- Keep Custom Instructions unchanged across guide updates. The permanent [guide index](https://tokenonaut.github.io/UNLOOP/live.html) links to a matched pair on each deployment. Check both guide sets in the browser and ask for linked revisions in the first reply.
 - Give each guide a revision, publish a sitemap and add a browser check for both pages. Provide [one attachment](https://tokenonaut.github.io/UNLOOP/unloop-guides.txt) for chats that cannot read the URLs. See [how to verify a new chat](SETUP.md#verify-a-new-chat).
-- Replace the prompt picker with one short [ChatGPT prompt](https://tokenonaut.github.io/UNLOOP/chatgpt.txt). Replace any previous Unloop text in Custom Instructions.
+- Replace the prompt picker with one short [ChatGPT prompt](https://tokenonaut.github.io/UNLOOP/chatgpt.txt).
 - Ask for a direct web read of [the instructions](https://tokenonaut.github.io/UNLOOP/start.html) and [the skills guide](https://tokenonaut.github.io/UNLOOP/skills.html) before the first reply in each chat. Keep the skill and worker briefs on the site.
 - Serve the same prompt at older download URLs. The original files remain available in the [v0.3.0 release](https://github.com/tokenonaut/UNLOOP/releases/tag/v0.3.0).
 

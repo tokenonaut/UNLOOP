@@ -50,6 +50,7 @@ site/app.js
 site/index.html
 site/kit-files.txt
 site/lab.md
+site/live.md
 site/start.md
 site/style.css
 site/summary.md

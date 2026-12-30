@@ -10,8 +10,9 @@ function fixture(clipboard, selectionAvailable = true, fetch) {
   const elements = {
     copy: {hidden: true, addEventListener(type, cb) { this[type] = cb; }},
     access: {hidden: true, open: false, addEventListener(type, cb) { this[type] = cb; }},
-    'start-link': {getAttribute: () => 'start.html?v=abcd1234'},
-    'skills-link': {getAttribute: () => 'skills.html?v=0123abcd'},
+    'live-link': {getAttribute: () => 'live.html'},
+    'start-link': {getAttribute: () => 'start.html'},
+    'skills-link': {getAttribute: () => 'skills.html'},
     'start-result': {textContent: ''},
     'skills-result': {textContent: ''},
     status: {textContent: ''},
@@ -37,6 +38,7 @@ test('the page exposes one prompt and a plain-text link without JavaScript', () 
   assert.equal(html.match(/<pre\b/g).length, 1);
   assert.match(html, /<pre id="prompt" tabindex="0">@@PROMPT@@<\/pre>/);
   assert.match(html, /href="chatgpt\.txt"/);
+  assert.match(html, /id="live-link" href="live\.html"/);
   assert.match(html, /href="start\.html"/);
   assert.match(html, /href="skills\.html"/);
   assert.match(html, /<details id="access" hidden>\s*<summary>Check guide access<\/summary>/);
@@ -76,11 +78,16 @@ test('no selection API leaves the prompt available with manual instructions', as
   assert.match(ui.status.textContent, /Select and copy/);
 });
 
+const setID = 'd1a2b3c4d5e6';
+const marker = '<p class="note">Guide set <code>' + setID + '</code></p>';
+const indexHTML = '<html><body><main><article><a href="start.html?v=' + setID + '">Instructions</a>' +
+  '<a href="skills.html?v=' + setID + '">Skills</a>' + marker + '</article></main></body></html>';
+
 function guideHTML(name) {
   const [title, section] = name === 'start'
     ? ['Unloop instructions', 'before-closing'] : ['Unloop orchestration', 'unloop_verifier'];
   return '<html><body><main><article><h1>' + title + '</h1><h2 id="' + section + '">End</h2>' +
-    '<p class="note">Guide revision <code>' + name + '-123456abcdef</code></p>\n</article></main>\n</body></html>';
+    marker + '\n<p class="note">Guide revision <code>' + name + '-123456abcdef</code></p>\n</article></main>\n</body></html>';
 }
 
 function response(body, status = 200, type = 'text/html; charset=utf-8') {
@@ -88,7 +95,7 @@ function response(body, status = 200, type = 'text/html; charset=utf-8') {
 }
 
 test('the exported guides pass the browser check with the same revisions as the attachment',
-  {skip: !fs.existsSync(path.join(__dirname, '..', 'docs/start.html'))}, async () => {
+  {skip: !fs.existsSync(path.join(__dirname, '..', 'docs/live.html'))}, async () => {
     const ui = fixture(null, true, async url => response(read('docs/' + url.split('?')[0])));
     ui.access.open = true;
     await ui.access.toggle();
@@ -102,13 +109,13 @@ test('guide checks only run on expansion and report both document revisions', as
   const requests = [];
   const ui = fixture(null, true, async (url, options) => {
     requests.push({url, options});
-    return response(guideHTML(url.split('.')[0]));
+    return response(url === 'live.html' ? indexHTML : guideHTML(url.split('.')[0]));
   });
   assert.equal(ui.access.hidden, false);
   assert.equal(requests.length, 0);
   ui.access.open = true;
   await ui.access.toggle();
-  assert.deepEqual(requests.map(r => r.url), ['start.html?v=abcd1234', 'skills.html?v=0123abcd']);
+  assert.deepEqual(requests.map(r => r.url), ['live.html', 'start.html?v=' + setID, 'skills.html?v=' + setID]);
   for (const {options} of requests) {
     assert.equal(options.cache, 'no-store');
     assert.equal(options.mode, 'same-origin');
@@ -122,7 +129,45 @@ test('guide checks only run on expansion and report both document revisions', as
   }
   ui.access.open = false;
   await ui.access.toggle();
-  assert.equal(requests.length, 2);
+  assert.equal(requests.length, 3);
+});
+
+test('a missing or invalid live index stops the check before either guide request', async () => {
+  for (const result of [
+    response('', 404), response(indexHTML, 200, 'text/plain'), new TypeError('blocked'),
+    response(indexHTML.replace(marker, '')), response(indexHTML.replace(marker, marker + marker)),
+    response(indexHTML.replaceAll(setID, setID.toUpperCase())),
+    response(indexHTML.replace(setID, '0123456789ab')),
+    response(indexHTML.replace('start.html', 'https://other.invalid/start.html')),
+    response(indexHTML.replace('skills.html', 'start.html'))
+  ]) {
+    const requests = [];
+    const ui = fixture(null, true, async url => {
+      requests.push(url);
+      if (result instanceof Error) throw result;
+      return result;
+    });
+    ui.access.open = true;
+    await ui.access.toggle();
+    assert.deepEqual(requests, ['live.html']);
+    for (const name of ['start', 'skills']) assert.match(ui[name + '-result'].textContent, /live\.html/);
+  }
+});
+
+test('mixed or missing guide sets cannot pass as a matching pair', async () => {
+  for (const replacement of ['', marker + marker, marker.replace(setID, '000000000000')]) {
+    const ui = fixture(null, true, async url => {
+      if (url === 'live.html') return response(indexHTML);
+      if (url.startsWith('skills.html?')) return response(guideHTML('skills').replace(marker, replacement));
+      return response(guideHTML('start'));
+    });
+    ui.access.open = true;
+    await ui.access.toggle();
+    for (const name of ['start', 'skills']) {
+      assert.match(ui[name + '-result'].textContent, /guide set/);
+      assert.doesNotMatch(ui[name + '-result'].textContent, /-123456abcdef/);
+    }
+  }
 });
 
 test('wrong, incomplete and blocked pages never count as a successful read', async () => {
@@ -139,6 +184,7 @@ test('wrong, incomplete and blocked pages never count as a successful read', asy
     [new TypeError('network failure'), 'request failed']
   ]) {
     const ui = fixture(null, true, async url => {
+      if (url === 'live.html') return response(indexHTML);
       if (url.startsWith('skills.html?')) return response(guideHTML('skills'));
       if (result instanceof Error) throw result;
       return result;
@@ -154,7 +200,8 @@ test('a late response cannot overwrite a more recent check', async () => {
   let finish;
   const delayed = new Promise(resolve => { finish = resolve; });
   let first = true;
-  const ui = fixture(null, true, async url => first ? delayed : response(guideHTML(url.split('.')[0])));
+  const ui = fixture(null, true, async url => first ? delayed :
+    response(url === 'live.html' ? indexHTML : guideHTML(url.split('.')[0])));
   ui.access.open = true;
   const firstCheck = ui.access.toggle();
   first = false;

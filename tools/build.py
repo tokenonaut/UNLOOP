@@ -19,8 +19,10 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = SKILL_FILE.as_posix()
 PAGES = "https://tokenonaut.github.io/UNLOOP/"
+LIVE = PAGES + "live.html"
 GUIDES = [PAGES + "start.html", PAGES + "skills.html"]
 GUIDE_DESCRIPTIONS = {
+    "live": "Open the current Unloop instructions and orchestration skill together in each new chat.",
     "start": "Choose the user's language, test competing explanations and verify the outcome with Unloop.",
     "skills": "Use the Unloop orchestration skill to delegate, recover and verify with mapper, challenger and verifier briefs.",
 }
@@ -35,7 +37,7 @@ def read(path):
 
 
 def chatgpt_prompt(markdown):
-    """Export the single copyable prompt with both direct Pages links."""
+    """Keep deployment details out of the one prompt saved by users."""
     marker = "<!-- unloop:chatgpt -->"
     block = re.search(rf"^{marker}\n```text\n(.*?)^```$", markdown, re.M | re.S)
     if markdown.count(marker) != 1 or not block or not block[1].strip():
@@ -44,11 +46,8 @@ def chatgpt_prompt(markdown):
     if len(prompt) > 400:
         raise ValueError("keep the ChatGPT prompt within 400 characters")
     urls = re.findall(r"https?://\S+", prompt, re.I)
-    if len(urls) != 2 or not all(
-        re.fullmatch(re.escape(base) + r"\?v=[0-9a-f]{8}", url) and url in prompt.splitlines()
-        for base, url in zip(GUIDES, urls)
-    ):
-        raise ValueError("put the two versioned Pages URLs on separate lines in the ChatGPT prompt")
+    if urls != [LIVE, *GUIDES] or not all(url in prompt.splitlines() for url in urls):
+        raise ValueError("put the permanent Pages index and both fallback URLs on separate lines")
     return prompt
 
 
@@ -56,7 +55,8 @@ def skills_guide(playbook):
     """Publish the actual skill and all three role briefs without additional lookups."""
     heading, body = playbook.split("\n", 1)
     links = " · ".join(f"[{role.removeprefix('unloop_').title()}](#{role})" for role in ROLES)
-    sections = [heading, "[Instructions](start.html) · [Skill inheritance](#skill-inheritance) · "
+    sections = [heading, "[Instructions](start.html) · [Current guide index](live.html) · "
+                "[Skill inheritance](#skill-inheritance) · "
                 f"[Recovery](#4-recover) · [Worker rules](#worker-rules) · {links}", body.strip()]
     return "\n\n".join(sections) + "\n"
 
@@ -106,27 +106,20 @@ def revision(name, markdown):
     return name + "-" + guide_digest(markdown)[:12]
 
 
-def refresh_links(readme, guides):
-    """Keep the visible revision out of the URLs used for a blind retrieval check."""
-    prompt = chatgpt_prompt(readme)
-    updated = prompt
-    for base, md in zip(GUIDES, guides.values(), strict=True):
-        updated = re.sub(re.escape(base) + r"\?v=[0-9a-f]{8}", base + "?v=" + guide_digest(md)[-8:], updated)
-    return readme.replace(prompt, updated, 1)
-
-
-def article(title, md, home, *, guide=None):
+def article(title, md, home, *, guide=None, set_id=None):
     fragment = subprocess.run(["pandoc", "-f", "gfm-raw_html", "-t", "html5", "--wrap=none",
                                "--no-highlight"], input=md, capture_output=True, text=True, check=True).stdout
     head = home.split('<main id="main"')[0].replace(
         "Unloop · An agent orchestration field guide", html.escape(title) + " · Unloop")
     head = re.sub(r'<script defer src="app\.js[^"]*"></script>', "", head)
     if guide:
-        # Keep the agent's reading path within the two static documents.
+        # Keep the index and guides script-free and independent of site navigation.
         head = head.split("<header>")[0]
         head = re.sub(r'<meta name="description" content="[^"]*">',
                       f'<meta name="description" content="{html.escape(GUIDE_DESCRIPTIONS[guide])}">', head)
-        fragment += f'<p class="note">Guide revision <code>{revision(guide, md)}</code></p>\n'
+        fragment += f'<p class="note">Guide set <code>{set_id}</code></p>\n'
+        if guide != "live":
+            fragment += f'<p class="note">Guide revision <code>{revision(guide, md)}</code></p>\n'
         return (head + '<main id="main" class="wrap"><article class="article">' + fragment
                 + "</article></main>\n</body></html>\n")
     head = head.replace('href="#install"', 'href="index.html#install"')
@@ -150,11 +143,10 @@ def generate():
     deep = read(SKILL).split("\n---\n", 1)[1].lstrip()
     for name, config in compile_roles(deep).items():
         data[role_file(name).as_posix()] = config.encode("utf-8")
-    start = read("site/start.md").replace(GUIDES[1], "skills.html")
+    start = read("site/start.md").replace(GUIDES[1], "skills.html").replace(LIVE, "live.html")
     start += "\n" + core.removeprefix("# Unloop\n").lstrip()
     guides = {"start": start, "skills": skills_guide(deep)}
-    data["README.md"] = refresh_links(read("README.md"), guides).encode("utf-8")
-    prompt = chatgpt_prompt(data["README.md"].decode("utf-8"))
+    prompt = chatgpt_prompt(read("README.md"))
     add("chatgpt.txt", prompt)
     # Keep existing public bookmarks working without maintaining alternate prompts.
     for alias in ("chatgpt-full.txt", "chatgpt-lite.txt", "chatgpt-dynamic.txt"):
@@ -168,16 +160,20 @@ def generate():
     if home.count("@@PROMPT@@") != 1:
         raise ValueError("expected one prompt placeholder in site/index.html")
     home = home.replace("@@PROMPT@@", html.escape(prompt))
-    for name, md in guides.items():
-        home = home.replace(f'href="{name}.html"', f'href="{name}.html?v={guide_digest(md)[-8:]}"')
     add("index.html", home)
+    # Rotate the two public cache keys together, without editing any saved URL.
+    set_id = guide_digest(start + "\0" + guides["skills"])[:12]
+    live = read("site/live.md")
+    for url in GUIDES:
+        live = live.replace(url, url.removeprefix(PAGES) + "?v=" + set_id)
+    add("live.html", article("Current guides", live, home, guide="live", set_id=set_id))
     for name, md in guides.items():
         title = "Instructions" if name == "start" else "Skills"
-        add(name + ".html", article(title, md, home, guide=name))
+        add(name + ".html", article(title, md, home, guide=name, set_id=set_id))
     # Keep one portable snapshot in sync with the two live articles, including their revisions.
     snapshot = "\n\n".join(f"{md.rstrip()}\n\nGuide revision {revision(name, md)}"
                            for name, md in guides.items())
-    for filename in ("start.html", "skills.html"):
+    for filename in ("live.html", "start.html", "skills.html"):
         snapshot = snapshot.replace(f"]({filename})", f"]({PAGES}{filename})")
     add("unloop-guides.txt", snapshot + "\n")
     report = read("site/summary.md")

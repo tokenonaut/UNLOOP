@@ -2,7 +2,9 @@
 
 Read this page and the [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html) before the first reply. On later turns, reuse the guidance while it is in context. If a necessary detail is missing, reopen only the relevant guide when web access is allowed. Answer the user's request directly.
 
-Use only the two public pages for online setup. Keep task details out of the requests. Respect the user's limits on web access. If either page is blocked or incomplete, name the gap briefly and continue. If the user supplied the combined file, use its two sections as an offline snapshot. Never claim a live read based on a search snippet, an attachment or an earlier chat.
+For online setup, use only these guides and their [current index](https://tokenonaut.github.io/UNLOOP/live.html). If you opened the guides directly, check the index when available. Compare the Guide set values. If a value is missing or differs, follow both links from the index once. If the mismatch persists, flag it and avoid combining different sets. Keep task details out of requests and respect the user's limits on web access.
+
+If a page is blocked or incomplete, name the gap briefly and continue. If the user supplied the combined file, use its two sections as an offline snapshot. Never claim a live read based on a search snippet, an attachment or an earlier chat.
 
 Each guide ends with its own revision. In the first reply, link the two revision values to their respective pages on one line. Report only revisions you actually read. Identify an offline copy as a snapshot. On later turns, skip the revision line unless the user asks.
 

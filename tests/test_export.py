@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import html
+import io
 import json
 import re
 import unittest
@@ -8,14 +9,17 @@ import xml.etree.ElementTree as ET
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlsplit, urljoin
 
-from tools.build import ROOT, SKILL, chatgpt_prompt, export_sources, refresh_links, skills_guide
+from tools import build
+from tools.build import ROOT, SKILL, chatgpt_prompt, export_sources, skills_guide
 from tools.review import role_text
 
 DOCS = ROOT / "docs"
 GUIDES = ("start.html", "skills.html")
 GUIDE_URLS = ["https://tokenonaut.github.io/UNLOOP/" + name for name in GUIDES]
+ENTRY = "https://tokenonaut.github.io/UNLOOP/live.html"
 
 
 def markdown_prose(text):
@@ -60,39 +64,62 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(prompt.encode(), (DOCS / "chatgpt.txt").read_bytes())
         self.assertLessEqual(len(prompt), 400)
         urls = re.findall(r"https?://\S+", prompt, re.I)
-        self.assertEqual([url.split("?")[0] for url in urls], GUIDE_URLS)
+        self.assertEqual(urls, [ENTRY, *GUIDE_URLS])
         for url in urls:
-            self.assertRegex(url, r"\?v=[0-9a-f]{8}$")
             self.assertIn(url, prompt.splitlines())
         self.assertNotRegex(prompt, r"(?i)\b(?:git (?:clone|pull|fetch)|gh repo|github\.com|githubusercontent\.com)\b")
         self.assertNotRegex(usage, r"(?:\?profile=|chatgpt-\w+\.txt|<!-- unloop:(?:full|lite|dynamic) -->)")
 
     def test_prompt_boundaries_and_download_targets(self):
         block = "## Usage\n\n<!-- unloop:chatgpt -->\n```text\n{}```\n"
-        start, skills = (url + "?v=12345678" for url in GUIDE_URLS)
-        urls = f"{start}\n{skills}\n"
+        start, skills = GUIDE_URLS
+        urls = f"{ENTRY}\n{start}\n{skills}\n"
         at_limit = urls + "x" * (399 - len(urls)) + "\n"
         self.assertEqual(chatgpt_prompt(block.format(at_limit)), at_limit)
         for invalid in ("", block.format("   \n"), block.format(urls) * 2,
                         block.format(at_limit[:-1] + "x\n")):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 chatgpt_prompt(invalid)
-        for invalid in (start, skills, f"{skills}\n{start}", urls + start, urls + "HTTPS://example.org/",
+        for invalid in (start, skills, f"{start}\n{skills}", f"{ENTRY}\n{skills}\n{start}",
+                        urls + start, urls + "HTTPS://example.org/",
                         urls.replace(start, "https://github.com/tokenonaut/UNLOOP"),
                         "Read " + urls, urls.rstrip() + "?data=1", urls.rstrip() + "&extra=1",
-                        urls.replace("?v=12345678", ""), urls.replace("12345678", "yyyymmdd")):
+                        urls.replace(ENTRY, ENTRY + "?v=12345678"), urls.replace(start, start + "?v=12345678")):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 chatgpt_prompt(block.format(invalid + "\n"))
 
-    def test_only_the_changed_guide_gets_a_new_cache_key(self):
-        source = (ROOT / "README.md").read_text()
-        guides = {"start": "one", "skills": "two"}
-        first = refresh_links(source, guides)
-        self.assertEqual(refresh_links(first, guides), first)
-        second = refresh_links(first, dict(guides, skills="three"))
-        changes = [(a, b) for a, b in zip(first.splitlines(), second.splitlines(), strict=True) if a != b]
-        self.assertEqual(len(changes), 1)
-        self.assertTrue(all(url.startswith(GUIDE_URLS[1] + "?v=") for url in changes[0]))
+    def test_guide_updates_leave_all_saved_prompts_unchanged(self):
+        # Exercise the real export and zip paths without requiring Pandoc in CI.
+        original_read = build.read
+
+        def simulate(edit=None):
+            def read(path):
+                source = original_read(path)
+                return source.replace("Unloop", "Updated Unloop", 1) if path == edit else source
+
+            with patch.object(build, "read", read), patch.object(build.subprocess, "run") as pandoc:
+                pandoc.return_value.stdout = ""
+                return build.generate()
+
+        before = simulate()
+        prompt = before["docs/chatgpt.txt"]
+        for index, source in enumerate(("site/start.md", SKILL)):
+            with self.subTest(source=source):
+                after = simulate(source)
+                self.assertNotIn("README.md", after)
+                for path in before:
+                    if path.startswith("docs/chatgpt"):
+                        self.assertEqual(after[path], prompt)
+                self.assertIn(html.escape(prompt.decode()).encode(), after["docs/index.html"])
+                with zipfile.ZipFile(io.BytesIO(after["docs/unloop-kit.zip"])) as kit:
+                    self.assertEqual(kit.read("unloop/README.md"), (ROOT / "README.md").read_bytes())
+                    self.assertEqual(kit.read("unloop/docs/chatgpt.txt"), prompt)
+                self.assertNotEqual(before["docs/live.html"], after["docs/live.html"])
+                for i, guide in enumerate(GUIDES):
+                    tag = Path(guide).stem.encode() + b"-[0-9a-f]{12}"
+                    old, new = (re.search(tag, data["docs/unloop-guides.txt"])[0] for data in (before, after))
+                    self.assertEqual(old != new, i == index)
+                    self.assertIn(new, after["docs/" + guide])
 
     def test_workflow_download_needs_no_repository_or_followup_fetch(self):
         playbook = (DOCS / "unloop.txt").read_text()
@@ -157,13 +184,14 @@ class ExportTests(unittest.TestCase):
         page = Links()
         page.feed(markup)
         self.assertEqual(page.by_id["raw"]["href"], "chatgpt.txt")
+        self.assertEqual(page.by_id["live-link"]["href"], "live.html")
         self.assertNotIn("hidden", page.by_id["prompt"])
         self.assertNotRegex(markup, r"(?:data-mode=|\?profile=|chatgpt-\w+\.txt)")
         panes = re.findall(r"<pre\b[^>]*>(.*?)</pre>", markup, re.S)
         self.assertEqual([html.unescape(text) for text in panes], [(DOCS / "chatgpt.txt").read_text()])
         for name in GUIDES:
             url = page.by_id[Path(name).stem + "-link"]["href"]
-            self.assertEqual(urlsplit(url).path, name)
+            self.assertEqual(url, name)
             self.assertIn("https://tokenonaut.github.io/UNLOOP/" + url, (DOCS / "chatgpt.txt").read_text().splitlines())
 
     def test_guides_are_static_and_include_the_skill(self):
@@ -173,7 +201,7 @@ class ExportTests(unittest.TestCase):
             self.assertIn("<article", markup, name)
             page = Links()
             page.feed(markup)
-            self.assertTrue(all(urlsplit(url).path in ("", "style.css", *GUIDES)
+            self.assertTrue(all(urlsplit(url).path in ("", "style.css", "live.html", *GUIDES)
                                 and not urlsplit(url).netloc for url in page.urls), name)
             for heading in re.findall(r"^## (.+)$", (DOCS / source).read_text(), re.M):
                 self.assertIn(heading, markup, name)
@@ -196,34 +224,46 @@ class ExportTests(unittest.TestCase):
             expected.append(url)
             self.assertEqual(page.canonicals, [url])
             self.assertNotRegex(markup, r"(?i)noindex|nofollow")
-            if path.name in (*GUIDES, "index.html"):
+            if path.name in (*GUIDES, "live.html", "index.html"):
                 self.assertEqual(len(page.descriptions), 1)
                 descriptions.update(page.descriptions)
         self.assertCountEqual(urls, expected)
-        self.assertEqual(len(descriptions), 3)
+        self.assertEqual(len(descriptions), 4)
         self.assertIn('href="sitemap.xml"', (DOCS / "index.html").read_text())
 
     def test_guide_revisions_and_complete_offline_snapshot(self):
         core = (ROOT / "AGENTS.md").read_text().removeprefix("# Unloop\n").lstrip()
-        start = (ROOT / "site/start.md").read_text().replace(GUIDE_URLS[1], "skills.html") + "\n" + core
+        start = (ROOT / "site/start.md").read_text().replace(GUIDE_URLS[1], "skills.html")
+        start = start.replace(ENTRY, "live.html") + "\n" + core
         skills = skills_guide((DOCS / "unloop.txt").read_text())
         prompt = (DOCS / "chatgpt.txt").read_text()
-        self.assertIn("unloop-guides.txt", prompt)
+        self.assertIn(ENTRY, prompt.splitlines())
         self.assertIn("both exact Guide revision values", prompt)
         self.assertIn("in your first reply", prompt)
-        self.assertIn("Reopen if needed", prompt)
         snapshot = (DOCS / "unloop-guides.txt").read_text()
+        live = (DOCS / "live.html").read_text()
+        self.assertNotRegex(live, r"(?i)<script\b")
+        index = Links()
+        index.feed(live)
+        key = hashlib.sha256((start + "\0" + skills).encode()).hexdigest()[:12]
+        marker = f'Guide set <code>{key}</code>'
+        self.assertEqual(live.count(marker), 1)
+        self.assertNotIn(key, prompt)
+        self.assertEqual([url for url in index.urls if url not in ("#main", "style.css?v=guides")],
+                         [path + "?v=" + key for path in GUIDES])
         for path, source in zip(GUIDES, (start, skills), strict=True):
-            key = hashlib.sha256(source.encode()).hexdigest()[-8:]
-            self.assertIn(f"https://tokenonaut.github.io/UNLOOP/{path}?v={key}", prompt.splitlines())
+            self.assertIn(f"https://tokenonaut.github.io/UNLOOP/{path}", prompt.splitlines())
             token = Path(path).stem + "-" + hashlib.sha256(source.encode()).hexdigest()[:12]
             markup = (DOCS / path).read_text()
+            self.assertEqual(markup.count(marker), 1)
+            self.assertNotIn(token, live)
             self.assertRegex(markup, rf"Guide revision <code>{token}</code></p>\s*</article>")
             self.assertEqual(markup.count("Guide revision"), 1)
             self.assertNotIn(token, prompt)
             self.assertNotIn(token, (DOCS / "index.html").read_text())
             text = source.replace("](skills.html)", f"]({GUIDE_URLS[1]})")
             text = text.replace("](start.html)", f"]({GUIDE_URLS[0]})")
+            text = text.replace("](live.html)", f"]({ENTRY})")
             self.assertIn(text.rstrip() + "\n\nGuide revision " + token, snapshot)
         self.assertEqual(snapshot.count("Guide revision "), 2)
 

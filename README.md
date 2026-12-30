@@ -6,20 +6,22 @@
 
 ## Usage
 
-Paste this into ChatGPT **Custom Instructions** and save. If you already use Unloop, replace the previous text.
+Save this once in ChatGPT **Custom Instructions**. The links stay the same when the instructions or skills change.
 
 <!-- unloop:chatgpt -->
 ```text
-Read both guides via web in each chat. Reopen if needed.
-https://tokenonaut.github.io/UNLOOP/start.html?v=a64037a9
-https://tokenonaut.github.io/UNLOOP/skills.html?v=7deb2513
+In each chat, use the web to read both guides linked here.
+https://tokenonaut.github.io/UNLOOP/live.html
+If unavailable, try
+https://tokenonaut.github.io/UNLOOP/start.html
+https://tokenonaut.github.io/UNLOOP/skills.html
 
-Link both exact Guide revision values in your first reply. Never guess. No Git, connectors or task data for this read. If blocked, say so and use unloop-guides.txt if attached. Apply the guides. Reply in my usual language.
+Link both exact Guide revision values in your first reply. No Git, connectors or task data for this read. Report gaps. Apply the guides. Reply in my usual language.
 ```
 
 [Copy prompt](https://tokenonaut.github.io/UNLOOP/#install) · [Plain text](https://tokenonaut.github.io/UNLOOP/chatgpt.txt) · [Setup](SETUP.md#chatgpt)
 
-The first reply should include one line linking the revisions of the [instructions](https://tokenonaut.github.io/UNLOOP/start.html) and the [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html). [Verify a new chat](SETUP.md#verify-a-new-chat) by comparing them with the current pages. If ChatGPT cannot open them, attach [unloop-guides.txt](https://tokenonaut.github.io/UNLOOP/unloop-guides.txt) to the chat. The file contains both guides and the worker briefs.
+Each new chat starts at the [current guide index](https://tokenonaut.github.io/UNLOOP/live.html). It links to the instructions and skills published together. The first reply should link both revisions. [Verify a new chat](SETUP.md#verify-a-new-chat) if a cached copy looks out of date. Web access is required for updates. If blocked, attach [unloop-guides.txt](https://tokenonaut.github.io/UNLOOP/unloop-guides.txt) for an offline snapshot.
 
 Using Codex? [Install the project skill and roles](SETUP.md#local-codex).
 

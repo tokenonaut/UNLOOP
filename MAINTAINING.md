@@ -4,7 +4,7 @@ The website is a static export under `docs/`. It requires no API key or browser-
 
 ## Source of truth
 
-The single ChatGPT prompt lives under **Usage** in `README.md`, immediately after `<!-- unloop:chatgpt -->`. The builder uses the same text in the website, download and kit. Keep it within 400 characters and put the two direct GitHub Pages URLs on their own lines. The older download URLs serve the same prompt for existing bookmarks.
+The single ChatGPT prompt lives under **Usage** in `README.md`, immediately after `<!-- unloop:chatgpt -->`. The builder reads it without modifying the README. Keep it within 400 characters. Put the permanent index URL first and both direct fallback URLs on separate lines, without query strings. The website, kit and all download aliases serve that same text.
 
 The builder combines `site/start.md` and `AGENTS.md` for the first page. It renders `.agents/skills/unloop/SKILL.md` without its metadata on the second page. Keep all required working instructions on these two static pages. A reader should never need to fetch repository files or run scripts to see them.
 
@@ -14,7 +14,9 @@ The [specialist example](examples/upload-limits/SKILL.md) exercises the separate
 
 The builder hashes each assembled Markdown guide before rendering. The first 12 hexadecimal characters of its SHA-256 digest identify the content in both HTML and the portable attachment. Layout changes alone leave that revision unchanged. For exact file integrity, use the full hashes in `SHA256SUMS`.
 
-The last eight digits of each digest form the public `?v=` cache key for that guide. Building updates just those two keys in the README prompt and exports the same URLs to the website. The visible revisions stay out of the prompt. Commit the README with the generated site after a guide change. The read-only `--check` mode detects stale keys. The keys help separate cached copies of a live URL. They do not pin a historical release.
+The builder hashes the two assembled guides in order, separated by a null byte. The first 12 hexadecimal characters identify the **Guide set**. Both pages and the index show this value. Only the links inside `live.html` carry the shared `?v=` key. The index omits individual revision values so a reader has to open each guide to find them. A key helps separate cached responses and does not pin a historical release. The browser check reads the index and both linked pages with caching disabled and reports a mismatch. A fully cached older set may still agree.
+
+After editing a guide, rebuild and publish the index, both guides and the other generated files together. Keep the saved prompt unchanged. The export tests simulate edits to each guide independently and compare the prompt across all downloads and the source kit.
 
 Test a simple opening, a follow-up, mixed-language input and restricted web access. Follow the [new chat check](SETUP.md#verify-a-new-chat) without giving the model the expected answers. Record the browser, direct web tool, ChatGPT and attachment results separately. An HTTP success in one client does not establish access in another.
 
@@ -52,6 +54,7 @@ Inspect the site at [localhost](http://127.0.0.1:8000/). Review the generated fi
 | --- | --- |
 | `./` | One copy button and the short ChatGPT prompt |
 | `chatgpt.txt` | Text to paste into Custom Instructions |
+| `live.html` | Permanent entry point with links for the current guide set |
 | `start.html` | Conversation guidance and core instructions |
 | `skills.html` | Orchestration skill and worker briefs |
 | `unloop-guides.txt` | Single offline attachment containing both guides and revisions |

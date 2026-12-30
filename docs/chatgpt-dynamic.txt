@@ -1,5 +1,7 @@
-Read both guides via web in each chat. Reopen if needed.
-https://tokenonaut.github.io/UNLOOP/start.html?v=a64037a9
-https://tokenonaut.github.io/UNLOOP/skills.html?v=7deb2513
+In each chat, use the web to read both guides linked here.
+https://tokenonaut.github.io/UNLOOP/live.html
+If unavailable, try
+https://tokenonaut.github.io/UNLOOP/start.html
+https://tokenonaut.github.io/UNLOOP/skills.html
 
-Link both exact Guide revision values in your first reply. Never guess. No Git, connectors or task data for this read. If blocked, say so and use unloop-guides.txt if attached. Apply the guides. Reply in my usual language.
+Link both exact Guide revision values in your first reply. No Git, connectors or task data for this read. Report gaps. Apply the guides. Reply in my usual language.
