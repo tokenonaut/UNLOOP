@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unloop · An agent orchestration field guide</title>
-<meta name="description" content="Choose a ChatGPT profile, install Codex roles and test whether an agent changes course when the evidence changes.">
-<link rel="stylesheet" href="style.css?v=0.3.0">
-<script defer src="app.js?v=0.3.0"></script>
+<meta name="description" content="Give ChatGPT one short prompt to read the Unloop instructions and use the relevant skills before it answers.">
+<link rel="stylesheet" href="style.css?v=single">
+<script defer src="app.js?v=single"></script>
 </head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap mast"><a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Unloop</a>
@@ -31,39 +31,16 @@
 </section>
 <section class="block" id="install">
 <div class="eyebrow">01 &nbsp; / &nbsp; Usage</div>
-<div><h2>Choose your instructions.</h2>
-<div id="selector" hidden>
-<div class="switch" role="group" aria-labelledby="profile-label">
-<span id="profile-label">ChatGPT profiles</span>
-<button type="button" aria-pressed="true" aria-controls="full full-help" data-mode="full" data-file="chatgpt-full.txt">Full</button>
-<button type="button" aria-pressed="false" aria-controls="lite lite-help" data-mode="lite" data-file="chatgpt-lite.txt">Lite</button>
-<button type="button" aria-pressed="false" aria-controls="dynamic dynamic-help" data-mode="dynamic" data-file="chatgpt-dynamic.txt">Dynamic</button>
+<div><h2>Set up ChatGPT.</h2>
+<p>Paste this prompt once into <strong>Settings → Personalization → Custom Instructions</strong> and save. On mobile, open <strong>Settings → Customize ChatGPT</strong>.</p>
+<div class="snippet">
+<div class="tools"><a id="raw" href="chatgpt.txt">chatgpt.txt</a><button type="button" id="copy" hidden>Copy prompt</button></div>
+<pre id="prompt" tabindex="0">@@PROMPT@@</pre>
 </div>
-<div class="switch" role="group" aria-labelledby="other-label">
-<span id="other-label">Task or project</span>
-<button type="button" aria-pressed="false" aria-controls="deep deep-help" data-mode="deep" data-file="unloop.txt">Playbook</button>
-<button type="button" aria-pressed="false" aria-controls="core core-help" data-mode="core" data-file="AGENTS.md">Project core</button>
-</div>
-</div>
-<noscript><p>Copy a ChatGPT profile manually. Open <a href="chatgpt-full.txt">Full</a> for the complete playbook, <a href="chatgpt-lite.txt">Lite</a> for offline use or <a href="chatgpt-dynamic.txt">Dynamic</a> for a short profile that requests updates. For other uses, open the <a href="unloop.txt">playbook</a> or <a href="AGENTS.md">project core</a>.</p></noscript>
-<p id="full-help"><strong>Full</strong> includes the complete playbook. It fits a 5,000-character field and keeps working if GitHub Pages is unavailable.</p>
-<p id="lite-help" hidden><strong>Lite</strong> fits a 1,500-character field. It follows your usual language and checks competing explanations without requesting any external instructions.</p>
-<p id="dynamic-help" hidden><strong>Dynamic</strong> fits a 1,500-character field. It requests the current playbook and keeps a short set of instructions for offline use.</p>
-<p id="deep-help" hidden>For a complex incident or a disputed diagnosis, paste this optional playbook into a new session with your task.</p>
-<p id="core-help" hidden>For routine coding tasks, merge these instructions into your project’s <code>AGENTS.md</code>. Review any existing guidance first.</p>
-<p class="note" id="refresh-help">Full and Dynamic ask ChatGPT to check <a href="unloop.txt">GitHub Pages</a> on the first complex task in each chat. Access depends on available tools and permissions. Reading an update leaves your saved settings unchanged.</p>
-<div class="snippet"><div class="tools"><div><a id="raw" href="chatgpt-full.txt">chatgpt-full.txt</a><span id="count"></span></div><button type="button" id="copy" hidden>Copy prompt</button></div>
-<pre id="full" tabindex="0">@@FULL@@</pre>
-<pre id="lite" tabindex="0" hidden>@@LITE@@</pre>
-<pre id="dynamic" tabindex="0" hidden>@@DYNAMIC@@</pre>
-<pre id="deep" tabindex="0" hidden>@@DEEP@@</pre>
-<pre id="core" tabindex="0" hidden>@@CORE@@</pre></div>
+<noscript><p class="note">Select the prompt above and use your device’s Copy command.</p></noscript>
 <div id="status" role="status" aria-live="polite"></div>
-<p id="chatgpt-setup">Paste one profile into <strong>Settings → Personalization → Custom instructions</strong> in ChatGPT. On mobile, open <strong>Settings → Customize ChatGPT</strong>. Keep any existing preferences you need, check the combined length and save.</p>
-<details id="starter" hidden><summary>Use the selected profile by URL</summary>
-<p class="note">For clients that can read public links, copy the request below and supply your own task. Review the file first.</p>
-<pre id="request" tabindex="0"></pre></details>
-<p class="note">For project use, get the <a href="unloop-kit.zip" download>Codex kit</a> or inspect <a href="AGENTS.md">AGENTS.md</a>. A host with delegation tools is required for real workers. <a href="setup.html">Installation guide →</a></p>
+<p>The prompt asks ChatGPT to read the <a href="start.html">instructions</a> and <a href="skills.html">skills guide</a> before its first reply in each chat. This requires web access to both pages.</p>
+<p class="note">Using Codex? <a href="unloop-kit.zip" download>Download the kit</a> or read the <a href="setup.html">installation guide →</a></p>
 </div></section>
 <section class="block">
 <div class="eyebrow">02 &nbsp; / &nbsp; Evidence</div>
@@ -75,7 +52,7 @@
 <div class="row"><span>GPT-6.3 Astra</span><div><i style="width:22%"></i></div><b>22%</b></div>
 <p class="note"><a href="https://arxiv.org/html/2612.37838v1">PEB v1, Table 5</a> · 41 tasks · 328 runs per setup · full scale 0–100%</p>
 </div>
-<p>Both the tools and the effort settings differed. The paired test of mean scores gave p = 0.06. The study did not evaluate this profile.</p>
+<p>Both the tools and the effort settings differed. The paired test of mean scores gave p = 0.06. The study did not evaluate Unloop.</p>
 <div class="actions"><a class="text" href="research.html">Read the evidence →</a><a class="text" href="model-evidence.csv" download>Get the data ↘</a></div></div>
 </section>
 <section class="block"><div class="eyebrow">03 &nbsp; / &nbsp; Evaluation</div>

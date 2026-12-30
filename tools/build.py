@@ -7,14 +7,16 @@ import html
 import io
 import re
 import subprocess
+import tomllib
 import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ".agents/skills/unloop/SKILL.md"
-PROFILE_LIMITS = {"full": 5000, "lite": 1500, "dynamic": 1500}
-PLAYBOOK_URL = "https://tokenonaut.github.io/UNLOOP/unloop.txt"
+PAGES = "https://tokenonaut.github.io/UNLOOP/"
+GUIDES = [PAGES + "start.html", PAGES + "skills.html"]
+ROLES = ("unloop_mapper", "unloop_challenger", "unloop_verifier")
 PAPERS = ["research/" + name + ".md" for name in ("identity", "cognition", "orchestration", "method")]
 REVIEW_DATES = {
     "https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions": "2026-12-30",
@@ -25,37 +27,43 @@ def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-def chatgpt_prompt(markdown, profile):
-    """Extract one copyable prompt, including its final newline."""
-    if profile not in PROFILE_LIMITS:
-        raise ValueError(f"unknown ChatGPT profile: {profile}")
-    marker = f"<!-- unloop:{profile} -->"
+def chatgpt_prompt(markdown):
+    """Export the single copyable prompt with both direct Pages links."""
+    marker = "<!-- unloop:chatgpt -->"
     block = re.search(rf"^{marker}\n```text\n(.*?)^```$", markdown, re.M | re.S)
     if markdown.count(marker) != 1 or not block or not block[1].strip():
-        raise ValueError(f"expected one nonempty {profile} prompt in README.md")
-    limit = PROFILE_LIMITS[profile]
-    if len(block[1]) > limit:
-        raise ValueError(f"{profile} exceeds {limit:,} characters")
-    return block[1]
+        raise ValueError("expected one nonempty ChatGPT prompt in README.md")
+    prompt = block[1]
+    if len(prompt) > 400:
+        raise ValueError("keep the ChatGPT prompt within 400 characters")
+    if (re.findall(r"https?://\S+", prompt, re.I) != GUIDES
+            or not all(url in prompt.splitlines() for url in GUIDES)):
+        raise ValueError("put the two direct Pages URLs on separate lines in the ChatGPT prompt")
+    return prompt
 
 
-def chatgpt_profiles(markdown, playbook):
-    profiles = {key: chatgpt_prompt(markdown, key) for key in PROFILE_LIMITS}
-    if not profiles["full"].endswith(playbook):
-        raise ValueError("Full must end with the exact playbook from " + SKILL)
-    for key, prompt in profiles.items():
-        urls = re.findall(r"https?://\S+", prompt, re.I)
-        expected = [] if key == "lite" else [PLAYBOOK_URL]
-        if urls != expected:
-            raise ValueError(f"unexpected workflow links in {key}: {urls}")
-    return profiles
+def skills_guide(playbook):
+    """Publish the actual skill and all three role briefs without additional lookups."""
+    heading, body = playbook.split("\n", 1)
+    links = " · ".join(f"[{role.removeprefix('unloop_').title()}](#{role})" for role in ROLES)
+    sections = [heading, f"[Instructions](start.html) · [Recovery](#4-recover) · {links}",
+                body.strip(), "## Worker briefs",
+                "These instructions apply only to the assigned worker. The lead retains "
+                "responsibility for the result. If no workers are available, use the "
+                "questions above to check your own work."]
+    for name in ROLES:
+        role = tomllib.loads(read(f".codex/agents/{name}.toml"))
+        if role["name"] != name:
+            raise ValueError(f"unexpected role name in {name}.toml")
+        sections.extend([f"### `{name}`", role["developer_instructions"].strip()])
+    return "\n\n".join(sections) + "\n"
 
 
 def export_sources():
     urls = {}
     for filename in PAPERS + ["SETUP.md", "MAINTAINING.md"]:
         for label, url in re.findall(r"\[([^\]]+)\]\((https://[^)]+)\)", read(filename)):
-            if url.startswith("https://tokenonaut.github.io/UNLOOP/"):
+            if url.startswith(PAGES):
                 continue  # Local project downloads are not external references.
             if url not in urls:
                 urls[url] = [label, set()]
@@ -88,12 +96,17 @@ def kit(files):
     return stream.getvalue()
 
 
-def article(title, md, home):
+def article(title, md, home, *, guide=False):
     fragment = subprocess.run(["pandoc", "-f", "gfm-raw_html", "-t", "html5", "--wrap=none",
                                "--no-highlight"], input=md, capture_output=True, text=True, check=True).stdout
     head = home.split('<main id="main"')[0].replace(
         "Unloop · An agent orchestration field guide", html.escape(title) + " · Unloop")
     head = re.sub(r'<script defer src="app\.js[^"]*"></script>', "", head)
+    if guide:
+        # Keep the agent's reading path within the two static documents.
+        head = head.split("<header>")[0]
+        return (head + '<main id="main" class="wrap"><article class="article">' + fragment
+                + "</article></main>\n</body></html>\n")
     head = head.replace('href="#install"', 'href="index.html#install"')
     tail = home[home.index("<footer>"):]
     return (head + '<main id="main" class="wrap"><article class="article">'
@@ -108,22 +121,25 @@ def generate():
 
     core = read("AGENTS.md")
     deep = read(SKILL).split("\n---\n", 1)[1].lstrip()
-    profiles = chatgpt_profiles(read("README.md"), deep)
-    for key, prompt in profiles.items():
-        add(f"chatgpt-{key}.txt", prompt)
-    add("chatgpt.txt", profiles["lite"])  # Preserve the original short, offline URL.
+    prompt = chatgpt_prompt(read("README.md"))
+    add("chatgpt.txt", prompt)
+    # Keep existing public bookmarks working without maintaining alternate prompts.
+    for alias in ("chatgpt-full.txt", "chatgpt-lite.txt", "chatgpt-dynamic.txt"):
+        add(alias, prompt)
     add("AGENTS.md", core)
     add("unloop.txt", deep)
     add(".nojekyll", "")
     for name in ("style.css", "app.js"):
         add(name, read("site/" + name))
     home = read("site/index.html")
-    for key, text in {**profiles, "deep": deep, "core": core}.items():
-        placeholder = f"@@{key.upper()}@@"
-        if home.count(placeholder) != 1:
-            raise ValueError("expected one prompt placeholder: " + placeholder)
-        home = home.replace(placeholder, html.escape(text))
+    if home.count("@@PROMPT@@") != 1:
+        raise ValueError("expected one prompt placeholder in site/index.html")
+    home = home.replace("@@PROMPT@@", html.escape(prompt))
     add("index.html", home)
+    start = read("site/start.md").replace(GUIDES[1], "skills.html")
+    start += "\n" + core.removeprefix("# Unloop\n").lstrip()
+    add("start.html", article("Instructions", start, home, guide=True))
+    add("skills.html", article("Skills", skills_guide(deep), home, guide=True))
     report = read("site/summary.md")
     for path in PAPERS:
         report += "\n---\n\n" + re.sub(r"^(#+) ", r"#\1 ", read(path), flags=re.M)

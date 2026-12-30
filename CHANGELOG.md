@@ -2,15 +2,17 @@
 
 ## Unreleased
 
-- Use direct GitHub Pages downloads throughout the ChatGPT quick start. Full and Dynamic now explicitly exclude Git and connectors from the update request. The playbook includes the role briefs, so no further downloads are needed.
+- Replace the prompt picker with one short [ChatGPT prompt](https://tokenonaut.github.io/UNLOOP/chatgpt.txt). Replace any previous Unloop text in Custom Instructions.
+- Ask for a direct web read of [the instructions](https://tokenonaut.github.io/UNLOOP/start.html) and [the skills guide](https://tokenonaut.github.io/UNLOOP/skills.html) before the first reply in each chat. Keep the skill and worker briefs on the site.
+- Serve the same prompt at older download URLs. The original files remain available in the [v0.3.0 release](https://github.com/tokenonaut/UNLOOP/releases/tag/v0.3.0).
 
 ## v0.3.0 · 30 December 2026
 
-Choose one [ChatGPT profile](https://tokenonaut.github.io/UNLOOP/#install) and paste it into Custom Instructions. All three follow your usual conversation language and respect the language you request for a deliverable.
+This release offered three ChatGPT prompts. Choose one from the [archived release](https://github.com/tokenonaut/UNLOOP/releases/tag/v0.3.0) and paste it into Custom Instructions. All three follow your usual conversation language and respect the language you request for a deliverable.
 
-- **[Full](https://tokenonaut.github.io/UNLOOP/chatgpt-full.txt)** is the default for a 5,000-character field. It embeds the complete playbook and asks for updates.
-- **[Lite](https://tokenonaut.github.io/UNLOOP/chatgpt-lite.txt)** keeps the original short prompt. It needs no web access. The old `chatgpt.txt` URL stays compatible.
-- **[Dynamic](https://tokenonaut.github.io/UNLOOP/chatgpt-dynamic.txt)** fits a 1,500-character field and requests the playbook. It includes a compact fallback.
+- **[Full](https://github.com/tokenonaut/UNLOOP/releases/download/v0.3.0/chatgpt-full.txt)** is the default for a 5,000-character field. It embeds the complete playbook and asks for updates.
+- **[Lite](https://github.com/tokenonaut/UNLOOP/releases/download/v0.3.0/chatgpt-lite.txt)** keeps the original short prompt. It needs no web access. The old `chatgpt.txt` URL stays compatible.
+- **[Dynamic](https://github.com/tokenonaut/UNLOOP/releases/download/v0.3.0/chatgpt-dynamic.txt)** fits a 1,500-character field and requests the playbook. It includes a compact fallback.
 
 Full and Dynamic request the [current playbook](https://tokenonaut.github.io/UNLOOP/unloop.txt) once per chat on the first complex task, when allowed. Retrieval depends on the client and leaves saved settings unchanged. The attached files preserve this release. The Pages links track the latest deployment.
 

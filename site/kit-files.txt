@@ -11,9 +11,6 @@ MAINTAINING.md
 README.md
 SETUP.md
 docs/AGENTS.md
-docs/chatgpt-dynamic.txt
-docs/chatgpt-full.txt
-docs/chatgpt-lite.txt
 docs/chatgpt.txt
 docs/research.md
 docs/unloop.txt
@@ -51,6 +48,7 @@ site/app.js
 site/index.html
 site/kit-files.txt
 site/lab.md
+site/start.md
 site/style.css
 site/summary.md
 site/unloop.svg

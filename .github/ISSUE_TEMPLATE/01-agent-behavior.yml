@@ -8,7 +8,7 @@ body:
     id: task
     attributes:
       label: What was the task?
-      description: Include the Unloop profile or scenario, the goal and any limits on actions.
+      description: Include the task, any limits on actions and whether the agent could read both Unloop pages.
       placeholder: With the core instructions, locate a telemetry delay using read-only checks.
     validations:
       required: true

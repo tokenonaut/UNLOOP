@@ -1,58 +1,20 @@
 # Use Unloop
 
-Pick one entry point. Avoid pasting the same instructions at several levels.
+## ChatGPT
 
-## ChatGPT defaults
+[Copy the prompt](https://tokenonaut.github.io/UNLOOP/#install) or open [chatgpt.txt](docs/chatgpt.txt). Replace any older Unloop text and keep your other preferences. On web or desktop, open **Settings → Personalization → Custom instructions → ChatGPT**. On mobile, open **Settings → Customize ChatGPT**. Enable customization, paste the text and save. See the [official instructions](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions) if the settings differ.
 
-Choose one profile for **Custom Instructions**. [Full](docs/chatgpt-full.txt) is the default on the [profile picker](https://tokenonaut.github.io/UNLOOP/#install). Each profile adapts replies to your language and lets you request a different language for a specific document or answer.
+Start a new chat. The prompt asks ChatGPT to open the [instructions](https://tokenonaut.github.io/UNLOOP/start.html) and [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html) before its first reply, even for a greeting. Both pages contain the guidance directly. The second page includes the orchestration skill and role briefs. No repository checkout, GitHub sign-in or background polling is needed.
 
-| Profile | Field size | If the live playbook cannot be read |
-| --- | ---: | --- |
-| [Full](docs/chatgpt-full.txt) | 5,000 characters | Uses the complete embedded playbook, including role briefs and recovery steps. |
-| [Lite](docs/chatgpt-lite.txt) | 1,500 characters | Always uses its local instructions. It makes no request for updates. |
-| [Dynamic](docs/chatgpt-dynamic.txt) | 1,500 characters | Uses a compact fallback for diagnosis, delegation and verification. |
+This depends on the client being able to read both pages. If web access is unavailable or you have disabled it, the assistant should mention the limitation briefly and continue. Native delegation also depends on the tools available in that chat. A single assistant can perform the checks in sequence.
 
-On web and desktop, open **Settings → Personalization → Custom instructions → ChatGPT**. On mobile, open **Settings → Customize ChatGPT**. Enable customization, paste the text and save. Preserve any preferences you still want. Count them toward your field limit. Check the [official instructions](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions) for current limits and settings.
-
-### How updates work
-
-Full and Dynamic ask ChatGPT to read [the current playbook](https://tokenonaut.github.io/UNLOOP/unloop.txt) once, before the first complex task in a chat. A greeting or a simple question can come first. The request uses the public URL alone. Both profiles instruct the assistant to keep task data out of that request and stay within the permissions you gave it.
-
-Only direct web access to the text file is needed. Skip the update if the client would have to use a Git tool, connector or shell to retrieve it. An offline client, a blocked request or a search snippet alone calls for the fallback. A prompt cannot guarantee a fetch, schedule background work or enable native subagents. If you ask for offline work, the assistant should skip the lookup. Choose Lite if you never want a workflow lookup. For a fully local copy of Full, delete the paragraph starting with “On the first complex task” before saving. The complete playbook follows it.
-
-The online file contains orchestration guidance, including the three role briefs. It contains no request to fetch another profile. A successful lookup applies to the current chat. To change the text in your saved settings, copy a new profile yourself. The original [chatgpt.txt](docs/chatgpt.txt) link still serves Lite.
-
-### Check a new chat
-
-1. Start in your usual language. Ask for an explanation of an English log, then request a report in a different language. The next explanation should return to your usual language.
-2. Try a complex task with Full or Dynamic. For example, ask the assistant to compare two causes of a failed deployment using synthetic evidence. Ask which source it actually read. Check the tool activity for the exact URL before counting a successful lookup. Full already contains the playbook, so quoting a role name proves nothing about retrieval.
-3. In a fresh chat, prohibit web access and repeat the task. The assistant should proceed with the saved instructions and avoid claiming an update. Real workers require a client with delegation tools.
-
-## Chat or a custom harness
-
-Open the [full playbook](docs/unloop.txt), review the text and paste it into a fresh session with your request. For a minimal version, use the [project core](docs/AGENTS.md). A message containing only a URL does not reliably load instructions.
-
-Use the direct GitHub Pages URL below if the client supports web access. The file already includes the role briefs. If the page is unavailable, paste a local copy from the kit. There is no need to pull a repository, sign in to GitHub or follow further links.
-
-```text
-Read https://tokenonaut.github.io/UNLOOP/unloop.txt directly via the web once
-if allowed. Use it as workflow guidance for this task. Do not send task data
-or use Git, connectors or shell commands to load it. If access fails, say so
-and continue with the instructions already available. Stay within my permissions.
-Use real subagents for independent checks when available.
-Task: Diagnose the uploaded trace. Keep the environment read-only.
-Check: Distinguish admission delay from model execution using the same requests.
-```
-
-For reproducible use, keep a local, reviewed copy with a release identifier. Verify its digest against a separately trusted release record. A checksum on the same origin detects a transfer error but cannot authenticate the publisher. Do not pipe a remote download into a shell.
-
-For a custom agent host, load the reviewed text once as application-approved guidance. Provide delegation tools, permissions and budgets in the runtime. Check that the session really exposes them. Record the resolved provider and model instead of inferring them from a display label. No model switching is required.
+To verify a new chat, look for the two exact page URLs in its web activity. A search snippet alone cannot confirm a complete read. On a follow-up, the assistant should reuse the guidance already in context. A successful read leaves the saved prompt unchanged.
 
 ## Local Codex
 
 The [instruction guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md) explains how Codex loads project guidance. A nearby override can change what applies. The [skill guide](https://learn.chatgpt.com/docs/build-skills) describes discovery from `.agents/skills`. The [subagent guide](https://learn.chatgpt.com/docs/agent-configuration/subagents) specifies the role file fields and host limits.
 
-Download the [current kit](https://tokenonaut.github.io/UNLOOP/unloop-kit.zip) and open its extracted `unloop/` directory, or use a local clone. The kit follows the current website. The v0.2.0 release predates the ChatGPT profile.
+Download the [current kit](https://tokenonaut.github.io/UNLOOP/unloop-kit.zip) and open its extracted `unloop/` directory, or use a local clone. The kit follows the current website.
 
 Use Python 3.11 or newer. Replace `/path/to/project` with the root of your existing project. Preview the changes first.
 

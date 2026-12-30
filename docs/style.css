@@ -8,7 +8,7 @@ a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid #d16631;outline-offset:4px}
 .skip{position:absolute;top:-100px;background:white;padding:.5rem}.skip:focus{top:0}
 header,footer{border-bottom:1px solid var(--rule)}
-.mast,.brand,nav,.actions,.tools,.cap,footer div,.switch{display:flex;align-items:center}
+.mast,.brand,nav,.actions,.tools,.cap,footer div{display:flex;align-items:center}
 .mast,footer div,.tools,.cap{justify-content:space-between}
 .mast{height:82px}
 .brand,nav a,.button,.text{color:inherit;text-decoration:none}
@@ -43,23 +43,15 @@ p{margin:0 0 1.2em;max-width:70ch}
 .bad span{color:#ffb397}figcaption{margin-top:22px}
 .block{border-top:1px solid var(--rule);padding:75px 0;align-items:start;grid-template-columns:24% minmax(0,1fr)}
 .eyebrow{padding-top:10px}
-#selector:not([hidden]){display:flex;flex-wrap:wrap;gap:16px 36px;margin:26px 0 20px}
-.switch{flex-wrap:wrap;gap:5px}
-.switch span{width:100%;font:600 12px/1.5 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--grey)}
-button{color:var(--green);font:600 14px/1.4 system-ui;background:transparent;border:0;border-radius:5px;padding:10px 14px;cursor:pointer}
-button:hover{background:#e8ede8}
-button[aria-pressed=true]{background:var(--green);color:white}
 .snippet,.plot{border:1px solid var(--rule);border-radius:10px;background:#fff}
 .tools{flex-wrap:wrap;gap:5px;padding:10px 18px;background:#f1f3ed;border-radius:10px 10px 0 0}
-.tools>div{display:flex;flex:1;align-items:center;gap:2px 18px;flex-wrap:wrap}
-#count{color:var(--grey);white-space:nowrap;font-size:12px}
-#copy{border:1px solid var(--rule);background:white}
-#copy:hover{border-color:var(--green)}
+#copy{border:0;border-radius:6px;background:var(--green);color:white;font:600 14px/1.5 system-ui;padding:12px 18px;cursor:pointer}
+#copy:hover{background:#064938}
 pre,code{font:14px/1.55 var(--mono)}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;padding:20px;margin:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;margin:0}
 #status,.note,footer{color:var(--grey);font-size:14px}
 #status{min-height:32px;padding:5px 0}
-@media(max-width:375px){.tools>div{flex-basis:100%}.tools a{overflow-wrap:anywhere}#copy{width:100%}}
+@media(max-width:375px){#prompt{padding:14px}#copy{width:100%}}
 .plot{margin:28px 0;padding:24px}
 .plot h3{margin:0 0 24px;font-size:18px;letter-spacing:-.015em}
 .plot .note{margin:24px 0 0}
@@ -73,7 +65,7 @@ footer{border-top:1px solid var(--rule);padding:30px 0}footer div{flex-wrap:wrap
 .article h2{font-size:36px;margin-top:1.35em}
 .article h3{margin-top:1.5em}
 .article p{max-width:none}
-.article pre,.article blockquote{margin:18px 0;padding:20px;background:#ebefe9;border-left:3px solid #46725f;max-height:none}
+.article pre,.article blockquote{margin:18px 0;padding:20px;background:#ebefe9;border-left:3px solid #46725f}
 .article blockquote p{margin:0}
 .article table{border-collapse:collapse;display:block;overflow:auto;font-size:15px;margin:1.2em 0;line-height:1.5}
 th,td{text-align:left;padding:9px 14px 9px 4px;vertical-align:top;border-bottom:1px solid var(--rule);min-width:110px}
@@ -83,4 +75,3 @@ th{font-size:14px}td{min-width:124px}
 .article :not(pre)>code{background:#e8ede6;padding:2px 4px}
 @media(max-width:850px){.hero,.block{grid-template-columns:minmax(0,1fr);gap:30px;padding:48px 0}.wrap{max-width:680px}.mast{height:65px}.hero h1{font-size:clamp(36px,11vw,74px)}.intro{font-size:18px}.block{gap:22px}.eyebrow{padding:0}.article{margin-top:35px}}
 @media(max-width:520px){body{font-size:16px}.brand{font-size:17px;gap:7px}.mark{width:20px;height:20px}.mark:after{width:6px;height:6px}nav{gap:13px;font-size:13px}.terminal{padding:22px}.cap{font-size:11px}.row{grid-template-columns:114px auto 38px;gap:7px;font-size:14px}.plot{padding:15px}.actions{gap:18px;font-size:14px}.button{padding:13px 15px;gap:14px}.tools{padding:8px 11px}.article ul,.article ol{padding-left:22px}.article table{font-size:14px}.article h2{font-size:31px}}
-details{margin:0 0 16px}summary{cursor:pointer;color:var(--green);font-weight:550;font-size:15px}details[open] summary{margin-bottom:12px}#request{background:#e8ede8;border-radius:6px}
