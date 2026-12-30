@@ -1,4 +1,4 @@
-/* Offline copy tests with a small DOM substitute. The source kit needs no browser or build step. */
+/* Offline site tests with a small DOM substitute. The source kit needs no browser or build step. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -6,9 +6,12 @@ const vm = require('node:vm');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-function fixture(clipboard, selectionAvailable = true) {
+function fixture(clipboard, selectionAvailable = true, fetch) {
   const elements = {
     copy: {hidden: true, addEventListener(type, cb) { this[type] = cb; }},
+    access: {hidden: true, open: false, addEventListener(type, cb) { this[type] = cb; }},
+    'start-result': {textContent: ''},
+    'skills-result': {textContent: ''},
     status: {textContent: ''},
     prompt: {textContent: read('docs/chatgpt.txt')}
   };
@@ -22,7 +25,7 @@ function fixture(clipboard, selectionAvailable = true) {
       getSelection: () => selectionAvailable ?
         {removeAllRanges() {}, addRange(range) { selected = range.element; }} : null
     },
-    navigator: {clipboard}
+    navigator: {clipboard}, fetch, AbortSignal
   });
   return {...elements, selected: () => selected};
 }
@@ -34,6 +37,10 @@ test('the page exposes one prompt and a plain-text link without JavaScript', () 
   assert.match(html, /href="chatgpt\.txt"/);
   assert.match(html, /href="start\.html"/);
   assert.match(html, /href="skills\.html"/);
+  assert.match(html, /<details id="access" hidden>\s*<summary>Check guide access<\/summary>/);
+  assert.match(html, /href="setup\.html#verify-a-new-chat"/);
+  assert.match(html, /href="unloop-guides\.txt" download/);
+  assert.match(html, /href="sitemap\.xml"/);
   assert.equal(html.match(/<button\b/g).length, 1);
   assert.match(html, /<button [^>]*id="copy"[^>]*hidden/);
   assert.match(html, /<noscript>.*[Cc]opy/);
@@ -65,4 +72,95 @@ test('no selection API leaves the prompt available with manual instructions', as
   assert.equal(ui.prompt.textContent, read('docs/chatgpt.txt'));
   assert.equal(ui.selected(), undefined);
   assert.match(ui.status.textContent, /Select and copy/);
+});
+
+function guideHTML(name) {
+  const [title, section] = name === 'start'
+    ? ['Unloop instructions', 'before-closing'] : ['Unloop orchestration', 'unloop_verifier'];
+  return '<html><body><main><article><h1>' + title + '</h1><h2 id="' + section + '">End</h2>' +
+    '<p class="note">Guide revision <code>' + name + '-123456abcdef</code></p>\n</article></main>\n</body></html>';
+}
+
+function response(body, status = 200, type = 'text/html; charset=utf-8') {
+  return {status, headers: new Headers({'Content-Type': type}), text: async () => body};
+}
+
+test('the exported guides pass the browser check with the same revisions as the attachment',
+  {skip: !fs.existsSync(path.join(__dirname, '..', 'docs/start.html'))}, async () => {
+    const ui = fixture(null, true, async url => response(read('docs/' + url)));
+    ui.access.open = true;
+    await ui.access.toggle();
+    for (const name of ['start', 'skills']) {
+      const revision = read('docs/unloop-guides.txt').match(new RegExp(name + '-[0-9a-f]{12}'))[0];
+      assert.equal(ui[name + '-result'].textContent, name + '.html · HTTP 200 · ' + revision);
+    }
+  });
+
+test('guide checks only run on expansion and report both document revisions', async () => {
+  const requests = [];
+  const ui = fixture(null, true, async (url, options) => {
+    requests.push({url, options});
+    return response(guideHTML(url.split('.')[0]));
+  });
+  assert.equal(ui.access.hidden, false);
+  assert.equal(requests.length, 0);
+  ui.access.open = true;
+  await ui.access.toggle();
+  assert.deepEqual(requests.map(r => r.url), ['start.html', 'skills.html']);
+  for (const {options} of requests) {
+    assert.equal(options.cache, 'no-store');
+    assert.equal(options.mode, 'same-origin');
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.referrerPolicy, 'no-referrer');
+    assert.equal(options.credentials, 'omit');
+    assert.ok(options.signal instanceof AbortSignal);
+  }
+  for (const name of ['start', 'skills']) {
+    assert.equal(ui[name + '-result'].textContent, name + '.html · HTTP 200 · ' + name + '-123456abcdef');
+  }
+  ui.access.open = false;
+  await ui.access.toggle();
+  assert.equal(requests.length, 2);
+});
+
+test('wrong, incomplete and blocked pages never count as a successful read', async () => {
+  const start = guideHTML('start');
+  for (const [result, message] of [
+    [response(start, 404), 'HTTP 404 · guide unavailable'],
+    [response(start, 206), 'HTTP 206 · guide unavailable'],
+    [response(start, 200, 'text/plain'), 'HTTP 200 · expected HTML'],
+    [response(start.slice(0, -10)), 'HTTP 200 · unexpected or incomplete guide'],
+    [response(start.replace('start-', 'skills-')), 'HTTP 200 · unexpected or incomplete guide'],
+    [response(start.replace('before-closing', 'other')), 'HTTP 200 · unexpected or incomplete guide'],
+    [response(guideHTML('skills')), 'HTTP 200 · unexpected or incomplete guide'],
+    [new DOMException('timeout', 'TimeoutError'), 'timed out'],
+    [new TypeError('network failure'), 'request failed']
+  ]) {
+    const ui = fixture(null, true, async url => {
+      if (url === 'skills.html') return response(guideHTML('skills'));
+      if (result instanceof Error) throw result;
+      return result;
+    });
+    ui.access.open = true;
+    await ui.access.toggle();
+    assert.equal(ui['start-result'].textContent, 'start.html · ' + message);
+    assert.equal(ui['skills-result'].textContent, 'skills.html · HTTP 200 · skills-123456abcdef');
+  }
+});
+
+test('a late response cannot overwrite a more recent check', async () => {
+  let finish;
+  const delayed = new Promise(resolve => { finish = resolve; });
+  let first = true;
+  const ui = fixture(null, true, async url => first ? delayed : response(guideHTML(url.split('.')[0])));
+  ui.access.open = true;
+  const firstCheck = ui.access.toggle();
+  first = false;
+  ui.access.open = false;
+  await ui.access.toggle();
+  ui.access.open = true;
+  await ui.access.toggle();
+  finish(response('', 503));
+  await firstCheck;
+  assert.equal(ui['start-result'].textContent, 'start.html · HTTP 200 · start-123456abcdef');
 });

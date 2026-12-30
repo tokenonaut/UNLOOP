@@ -8,7 +8,9 @@ The single ChatGPT prompt lives under **Usage** in `README.md`, immediately afte
 
 The builder combines `site/start.md` and `AGENTS.md` for the first page. It renders `.agents/skills/unloop/SKILL.md` without its metadata and includes the three read-only roles from `.codex/agents/` on the second page. Keep all required working instructions on these two static pages. A reader should never need to fetch repository files or run scripts to see them.
 
-Test a simple opening, a follow-up, mixed-language input and restricted web access. Record any live client checks separately from the export tests.
+The builder hashes each assembled Markdown guide before rendering. The first 12 hexadecimal characters of its SHA-256 digest identify the content in both HTML and the portable attachment. Layout changes alone leave that revision unchanged. For exact file integrity, use the full hashes in `SHA256SUMS`.
+
+Test a simple opening, a follow-up, mixed-language input and restricted web access. Follow the [new chat check](SETUP.md#verify-a-new-chat) without giving the model the expected answers. Record the browser, direct web tool, ChatGPT and attachment results separately. An HTTP success in one client does not establish access in another.
 
 The source index deduplicates external URLs and records the originating chapters. Multiple links, versions and secondary reports may describe a single study. The index is a navigation aid. Count independent experiments from the method sections.
 
@@ -46,6 +48,8 @@ Inspect the site at [localhost](http://127.0.0.1:8000/). Review the generated fi
 | `chatgpt.txt` | Text to paste into Custom Instructions |
 | `start.html` | Conversation guidance and core instructions |
 | `skills.html` | Orchestration skill and worker briefs |
+| `unloop-guides.txt` | Single offline attachment containing both guides and revisions |
+| `sitemap.xml` | Canonical public HTML URLs for discovery |
 | `unloop.txt` | Plain-text export of the Codex skill body |
 | `AGENTS.md` | Minimal project guidance |
 | `unloop-kit.zip` | Installable files, offline tools, lab and research sources |

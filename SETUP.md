@@ -8,7 +8,15 @@ Start a new chat. The prompt asks ChatGPT to open the [instructions](https://tok
 
 This depends on the client being able to read both pages. If web access is unavailable or you have disabled it, the assistant should mention the limitation briefly and continue. Native delegation also depends on the tools available in that chat. A single assistant can perform the checks in sequence.
 
-To verify a new chat, look for the two exact page URLs in its web activity. A search snippet alone cannot confirm a complete read. On a follow-up, the assistant should reuse the guidance already in context. A successful read leaves the saved prompt unchanged.
+### Verify a new chat
+
+1. Save the prompt. Start a new chat with customization and web access enabled. Leave out attachments, URLs and expected revisions. Ask a simple question such as *What is 23 plus 19?*
+2. Check the first response's web activity for both exact URLs. Then ask which guide revisions and final section headings were already available before that response. Forbid new lookups in this follow-up.
+3. Compare the answer with the ends of the two published pages. The [Check guide access](https://tokenonaut.github.io/UNLOOP/#install) panel lets you inspect both revisions in your browser. A browser check alone cannot show what ChatGPT read.
+
+Count an automatic read only when both first-turn sources and both matching revisions are present. A later successful lookup checks access only. If the chat lacks activity details, record the automatic read as unverified. A correct answer to the arithmetic question tells you nothing about retrieval.
+
+If either page is unavailable, download [unloop-guides.txt](docs/unloop-guides.txt) and attach it in the same chat. The file contains both guides in full. Download it again to refresh the snapshot. No GitHub account or change to the saved prompt is needed.
 
 ## Local Codex
 

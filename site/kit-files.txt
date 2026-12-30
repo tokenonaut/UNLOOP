@@ -13,6 +13,7 @@ SETUP.md
 docs/AGENTS.md
 docs/chatgpt.txt
 docs/research.md
+docs/unloop-guides.txt
 docs/unloop.txt
 examples/field-guide.md
 lab/README.md

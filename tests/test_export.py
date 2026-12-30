@@ -4,12 +4,13 @@ import html
 import json
 import re
 import unittest
+import xml.etree.ElementTree as ET
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, urljoin
 
-from tools.build import ROOT, SKILL, chatgpt_prompt, export_sources
+from tools.build import ROOT, SKILL, chatgpt_prompt, export_sources, skills_guide
 from tools.review import role_text
 
 DOCS = ROOT / "docs"
@@ -27,9 +28,16 @@ class Links(HTMLParser):
         super().__init__()
         self.urls, self.ids = [], set()
         self.by_id = {}
+        self.canonicals = []
+        self.descriptions = []
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == "link" and values.get("rel") == "canonical":
+            self.canonicals.append(values["href"])
+            return
+        if tag == "meta" and values.get("name") == "description":
+            self.descriptions.append(values["content"])
         for key, value in attrs:
             if key == "id":
                 if value in self.ids:
@@ -159,6 +167,46 @@ class ExportTests(unittest.TestCase):
             self.assertIn(role, skills)
             self.assertIn(role_text(role).strip().splitlines()[0], skills)
 
+    def test_sitemap_and_canonical_pages_match(self):
+        base = "https://tokenonaut.github.io/UNLOOP/"
+        sitemap = ET.parse(DOCS / "sitemap.xml")
+        urls = [node.text for node in sitemap.findall(
+            "{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+        expected, descriptions = [], set()
+        for path in DOCS.glob("*.html"):
+            page = Links()
+            markup = path.read_text()
+            page.feed(markup)
+            url = base if path.name == "index.html" else base + path.name
+            expected.append(url)
+            self.assertEqual(page.canonicals, [url])
+            self.assertNotRegex(markup, r"(?i)noindex|nofollow")
+            if path.name in (*GUIDES, "index.html"):
+                self.assertEqual(len(page.descriptions), 1)
+                descriptions.update(page.descriptions)
+        self.assertCountEqual(urls, expected)
+        self.assertEqual(len(descriptions), 3)
+        self.assertIn('href="sitemap.xml"', (DOCS / "index.html").read_text())
+
+    def test_guide_revisions_and_complete_offline_snapshot(self):
+        core = (ROOT / "AGENTS.md").read_text().removeprefix("# Unloop\n").lstrip()
+        start = (ROOT / "site/start.md").read_text().replace(GUIDE_URLS[1], "skills.html") + "\n" + core
+        skills = skills_guide((DOCS / "unloop.txt").read_text())
+        prompt = (DOCS / "chatgpt.txt").read_text()
+        self.assertIn("unloop-guides.txt", prompt)
+        snapshot = (DOCS / "unloop-guides.txt").read_text()
+        for path, source in zip(GUIDES, (start, skills), strict=True):
+            token = Path(path).stem + "-" + hashlib.sha256(source.encode()).hexdigest()[:12]
+            markup = (DOCS / path).read_text()
+            self.assertRegex(markup, rf"Guide revision <code>{token}</code></p>\s*</article>")
+            self.assertEqual(markup.count("Guide revision"), 1)
+            self.assertNotIn(token, prompt)
+            self.assertNotIn(token, (DOCS / "index.html").read_text())
+            text = source.replace("](skills.html)", f"]({GUIDE_URLS[1]})")
+            text = text.replace("](start.html)", f"]({GUIDE_URLS[0]})")
+            self.assertIn(text.rstrip() + "\n\nGuide revision " + token, snapshot)
+        self.assertEqual(snapshot.count("Guide revision "), 2)
+
     def test_legacy_downloads_cannot_serve_other_prompts(self):
         prompt = (DOCS / "chatgpt.txt").read_bytes()
         for alias in DOCS.glob("chatgpt-*.txt"):
@@ -177,7 +225,7 @@ class ExportTests(unittest.TestCase):
             self.assertIsNone(archive.testzip())
             self.assertIn("unloop/" + SKILL, archive.namelist())
             self.assertFalse(any(name.startswith("unloop/docs/chatgpt-") for name in archive.namelist()))
-            for name in ("chatgpt.txt", "unloop.txt", "AGENTS.md"):
+            for name in ("chatgpt.txt", "unloop.txt", "unloop-guides.txt", "AGENTS.md"):
                 self.assertIn("unloop/docs/" + name, archive.namelist())
             for name in archive.namelist():
                 relative = name.removeprefix("unloop/")

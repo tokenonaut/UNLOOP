@@ -16,6 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ".agents/skills/unloop/SKILL.md"
 PAGES = "https://tokenonaut.github.io/UNLOOP/"
 GUIDES = [PAGES + "start.html", PAGES + "skills.html"]
+GUIDE_DESCRIPTIONS = {
+    "start": "Choose the user's language, test competing explanations and verify the outcome with Unloop.",
+    "skills": "Use the Unloop orchestration skill to delegate, recover and verify with mapper, challenger and verifier briefs.",
+}
 ROLES = ("unloop_mapper", "unloop_challenger", "unloop_verifier")
 PAPERS = ["research/" + name + ".md" for name in ("identity", "cognition", "orchestration", "method")]
 REVIEW_DATES = {
@@ -96,7 +100,11 @@ def kit(files):
     return stream.getvalue()
 
 
-def article(title, md, home, *, guide=False):
+def revision(name, markdown):
+    return name + "-" + hashlib.sha256(markdown.encode("utf-8")).hexdigest()[:12]
+
+
+def article(title, md, home, *, guide=None):
     fragment = subprocess.run(["pandoc", "-f", "gfm-raw_html", "-t", "html5", "--wrap=none",
                                "--no-highlight"], input=md, capture_output=True, text=True, check=True).stdout
     head = home.split('<main id="main"')[0].replace(
@@ -105,6 +113,9 @@ def article(title, md, home, *, guide=False):
     if guide:
         # Keep the agent's reading path within the two static documents.
         head = head.split("<header>")[0]
+        head = re.sub(r'<meta name="description" content="[^"]*">',
+                      f'<meta name="description" content="{html.escape(GUIDE_DESCRIPTIONS[guide])}">', head)
+        fragment += f'<p class="note">Guide revision <code>{revision(guide, md)}</code></p>\n'
         return (head + '<main id="main" class="wrap"><article class="article">' + fragment
                 + "</article></main>\n</body></html>\n")
     head = head.replace('href="#install"', 'href="index.html#install"')
@@ -115,8 +126,13 @@ def article(title, md, home, *, guide=False):
 
 def generate():
     data = {}
+    pages = []
 
     def add(name, value):
+        if name.endswith(".html"):
+            url = PAGES + ("" if name == "index.html" else name)
+            pages.append(url)
+            value = value.replace("</head>", f'<link rel="canonical" href="{url}">\n</head>', 1)
         data["docs/" + name] = value.encode("utf-8") if isinstance(value, str) else value
 
     core = read("AGENTS.md")
@@ -138,8 +154,16 @@ def generate():
     add("index.html", home)
     start = read("site/start.md").replace(GUIDES[1], "skills.html")
     start += "\n" + core.removeprefix("# Unloop\n").lstrip()
-    add("start.html", article("Instructions", start, home, guide=True))
-    add("skills.html", article("Skills", skills_guide(deep), home, guide=True))
+    guides = {"start": start, "skills": skills_guide(deep)}
+    for name, md in guides.items():
+        title = "Instructions" if name == "start" else "Skills"
+        add(name + ".html", article(title, md, home, guide=name))
+    # Keep one portable snapshot in sync with the two live articles, including their revisions.
+    snapshot = "\n\n".join(f"{md.rstrip()}\n\nGuide revision {revision(name, md)}"
+                           for name, md in guides.items())
+    for filename in ("start.html", "skills.html"):
+        snapshot = snapshot.replace(f"]({filename})", f"]({PAGES}{filename})")
+    add("unloop-guides.txt", snapshot + "\n")
     report = read("site/summary.md")
     for path in PAPERS:
         report += "\n---\n\n" + re.sub(r"^(#+) ", r"#\1 ", read(path), flags=re.M)
@@ -158,6 +182,10 @@ def generate():
     add("example.html", article("Incident guide", read("examples/field-guide.md"), home))
     pilot = read("lab/pilot/README.md").replace("# Pilot results", "### Pilot results")
     add("lab.html", article("Evaluation", read("site/lab.md").replace("@@KIT@@", "[Download the kit](unloop-kit.zip)") + "\n" + pilot, home))
+    add("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{html.escape(url)}</loc></url>\n" for url in pages)
+        + "</urlset>\n")
     for label in ("baseline", "core", "team"):
         add(label + ".json", read("lab/pilot/" + label + ".json"))
     add("model-evidence.csv", read("research/model-evidence.csv"))

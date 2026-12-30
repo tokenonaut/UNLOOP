@@ -2,7 +2,9 @@
 
 Read this page and the [skills guide](https://tokenonaut.github.io/UNLOOP/skills.html) once before your first reply in a new chat. Use the guidance already in context on later turns. Answer the user's request directly. Skip setup commentary when both pages are available.
 
-Use only the two public pages for setup. Keep task details out of the requests. Respect the user's limits on web access. If either page is blocked or incomplete, name the gap briefly and continue with the information you have. Never claim to have read a page based on a search snippet.
+Use only the two public pages for online setup. Keep task details out of the requests. Respect the user's limits on web access. If either page is blocked or incomplete, name the gap briefly and continue. If the user supplied the combined file, use its two sections as an offline snapshot. Never claim a live read based on a search snippet, an attachment or an earlier chat.
+
+Each guide ends with its own revision. If asked to verify a read, report only the revisions you actually saw and where you read them. Keep these details out of ordinary replies.
 
 ## Language
 

@@ -3,8 +3,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Setup · Unloop</title>
 <meta name="description" content="Give ChatGPT one short prompt to read the Unloop instructions and use the relevant skills before it answers.">
-<link rel="stylesheet" href="style.css?v=single">
+<link rel="stylesheet" href="style.css?v=guides">
 
+<link rel="canonical" href="https://tokenonaut.github.io/UNLOOP/setup.html">
 </head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap mast"><a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Unloop</a>
@@ -14,7 +15,14 @@
 <p><a href="https://tokenonaut.github.io/UNLOOP/#install">Copy the prompt</a> or open <a href="chatgpt.txt">chatgpt.txt</a>. Replace any older Unloop text and keep your other preferences. On web or desktop, open <strong>Settings → Personalization → Custom instructions → ChatGPT</strong>. On mobile, open <strong>Settings → Customize ChatGPT</strong>. Enable customization, paste the text and save. See the <a href="https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions">official instructions</a> if the settings differ.</p>
 <p>Start a new chat. The prompt asks ChatGPT to open the <a href="https://tokenonaut.github.io/UNLOOP/start.html">instructions</a> and <a href="https://tokenonaut.github.io/UNLOOP/skills.html">skills guide</a> before its first reply, even for a greeting. Both pages contain the guidance directly. The second page includes the orchestration skill and role briefs. No repository checkout, GitHub sign-in or background polling is needed.</p>
 <p>This depends on the client being able to read both pages. If web access is unavailable or you have disabled it, the assistant should mention the limitation briefly and continue. Native delegation also depends on the tools available in that chat. A single assistant can perform the checks in sequence.</p>
-<p>To verify a new chat, look for the two exact page URLs in its web activity. A search snippet alone cannot confirm a complete read. On a follow-up, the assistant should reuse the guidance already in context. A successful read leaves the saved prompt unchanged.</p>
+<h3 id="verify-a-new-chat">Verify a new chat</h3>
+<ol type="1">
+<li>Save the prompt. Start a new chat with customization and web access enabled. Leave out attachments, URLs and expected revisions. Ask a simple question such as <em>What is 23 plus 19?</em></li>
+<li>Check the first response's web activity for both exact URLs. Then ask which guide revisions and final section headings were already available before that response. Forbid new lookups in this follow-up.</li>
+<li>Compare the answer with the ends of the two published pages. The <a href="https://tokenonaut.github.io/UNLOOP/#install">Check guide access</a> panel lets you inspect both revisions in your browser. A browser check alone cannot show what ChatGPT read.</li>
+</ol>
+<p>Count an automatic read only when both first-turn sources and both matching revisions are present. A later successful lookup checks access only. If the chat lacks activity details, record the automatic read as unverified. A correct answer to the arithmetic question tells you nothing about retrieval.</p>
+<p>If either page is unavailable, download <a href="unloop-guides.txt">unloop-guides.txt</a> and attach it in the same chat. The file contains both guides in full. Download it again to refresh the snapshot. No GitHub account or change to the saved prompt is needed.</p>
 <h2 id="local-codex">Local Codex</h2>
 <p>The <a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">instruction guide</a> explains how Codex loads project guidance. A nearby override can change what applies. The <a href="https://learn.chatgpt.com/docs/build-skills">skill guide</a> describes discovery from <code>.agents/skills</code>. The <a href="https://learn.chatgpt.com/docs/agent-configuration/subagents">subagent guide</a> specifies the role file fields and host limits.</p>
 <p>Download the <a href="https://tokenonaut.github.io/UNLOOP/unloop-kit.zip">current kit</a> and open its extracted <code>unloop/</code> directory, or use a local clone. The kit follows the current website.</p>
@@ -67,5 +75,5 @@ Cite the smallest reproduction. Leave files unchanged.</code></pre>
 <h2 id="host-differences">Host differences</h2>
 <p>Codex, ChatGPT, the Responses API and third-party wrappers can expose different tools. <a href="https://developers.openai.com/api/docs/guides/responses-multi-agent">Responses multi-agent</a> requires host configuration. A text profile alone cannot add native delegation to an API request. A third-party wrapper can implement its own scheduling. Test discovery, handoff and permission enforcement on the actual client.</p>
 </article></main>
-<footer><div class="wrap">Unloop &nbsp; / &nbsp; <a href="https://github.com/tokenonaut/UNLOOP">GitHub</a> &nbsp; · &nbsp; 30 Dec 2026 <a href="SHA256SUMS">Checksums</a></div></footer>
+<footer><div class="wrap">Unloop &nbsp; / &nbsp; <a href="https://github.com/tokenonaut/UNLOOP">GitHub</a> &nbsp; · &nbsp; 30 Dec 2026 <a href="SHA256SUMS">Checksums</a><a href="sitemap.xml">Sitemap</a></div></footer>
 </body></html>
