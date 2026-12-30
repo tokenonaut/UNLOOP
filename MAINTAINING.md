@@ -10,6 +10,8 @@ The builder combines `site/start.md` and `AGENTS.md` for the first page. It rend
 
 The builder hashes each assembled Markdown guide before rendering. The first 12 hexadecimal characters of its SHA-256 digest identify the content in both HTML and the portable attachment. Layout changes alone leave that revision unchanged. For exact file integrity, use the full hashes in `SHA256SUMS`.
 
+The last eight digits of each digest form the public `?v=` cache key for that guide. Building updates just those two keys in the README prompt and exports the same URLs to the website. The visible revisions stay out of the prompt. Commit the README with the generated site after a guide change. The read-only `--check` mode detects stale keys. The keys help separate cached copies of a live URL. They do not pin a historical release.
+
 Test a simple opening, a follow-up, mixed-language input and restricted web access. Follow the [new chat check](SETUP.md#verify-a-new-chat) without giving the model the expected answers. Record the browser, direct web tool, ChatGPT and attachment results separately. An HTTP success in one client does not establish access in another.
 
 The source index deduplicates external URLs and records the originating chapters. Multiple links, versions and secondary reports may describe a single study. The index is a navigation aid. Count independent experiments from the method sections.

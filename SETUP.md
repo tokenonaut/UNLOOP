@@ -16,6 +16,8 @@ This depends on the client being able to read both pages. If web access is unava
 
 Both matching revisions and sources in the first response are evidence of retrieval. A later lookup checks access only. Correct arithmetic alone tells you nothing about retrieval. Test with saved Custom Instructions separately from pasting the prompt into a message. The latter can verify a direct read without testing personalization. Neither test establishes that every future response will use the guidance.
 
+The two addresses include a public cache key. Previously saved URLs still point to the live pages, but a client can return a cached copy after a deployment. If the revisions differ, copy the current prompt again and start a fresh chat. Updates to the website cannot rewrite your saved settings.
+
 If either page is unavailable, download [unloop-guides.txt](docs/unloop-guides.txt) and attach it in the same chat. The file contains both guides in full. Download it again to refresh the snapshot. No GitHub account or change to the saved prompt is needed.
 
 ## Local Codex

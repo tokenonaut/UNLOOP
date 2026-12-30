@@ -40,9 +40,12 @@ def chatgpt_prompt(markdown):
     prompt = block[1]
     if len(prompt) > 400:
         raise ValueError("keep the ChatGPT prompt within 400 characters")
-    if (re.findall(r"https?://\S+", prompt, re.I) != GUIDES
-            or not all(url in prompt.splitlines() for url in GUIDES)):
-        raise ValueError("put the two direct Pages URLs on separate lines in the ChatGPT prompt")
+    urls = re.findall(r"https?://\S+", prompt, re.I)
+    if len(urls) != 2 or not all(
+        re.fullmatch(re.escape(base) + r"\?v=[0-9a-f]{8}", url) and url in prompt.splitlines()
+        for base, url in zip(GUIDES, urls)
+    ):
+        raise ValueError("put the two versioned Pages URLs on separate lines in the ChatGPT prompt")
     return prompt
 
 
@@ -100,8 +103,21 @@ def kit(files):
     return stream.getvalue()
 
 
+def guide_digest(markdown):
+    return hashlib.sha256(markdown.encode("utf-8")).hexdigest()
+
+
 def revision(name, markdown):
-    return name + "-" + hashlib.sha256(markdown.encode("utf-8")).hexdigest()[:12]
+    return name + "-" + guide_digest(markdown)[:12]
+
+
+def refresh_links(readme, guides):
+    """Keep the visible revision out of the URLs used for a blind retrieval check."""
+    prompt = chatgpt_prompt(readme)
+    updated = prompt
+    for base, md in zip(GUIDES, guides.values(), strict=True):
+        updated = re.sub(re.escape(base) + r"\?v=[0-9a-f]{8}", base + "?v=" + guide_digest(md)[-8:], updated)
+    return readme.replace(prompt, updated, 1)
 
 
 def article(title, md, home, *, guide=None):
@@ -137,7 +153,11 @@ def generate():
 
     core = read("AGENTS.md")
     deep = read(SKILL).split("\n---\n", 1)[1].lstrip()
-    prompt = chatgpt_prompt(read("README.md"))
+    start = read("site/start.md").replace(GUIDES[1], "skills.html")
+    start += "\n" + core.removeprefix("# Unloop\n").lstrip()
+    guides = {"start": start, "skills": skills_guide(deep)}
+    data["README.md"] = refresh_links(read("README.md"), guides).encode("utf-8")
+    prompt = chatgpt_prompt(data["README.md"].decode("utf-8"))
     add("chatgpt.txt", prompt)
     # Keep existing public bookmarks working without maintaining alternate prompts.
     for alias in ("chatgpt-full.txt", "chatgpt-lite.txt", "chatgpt-dynamic.txt"):
@@ -151,10 +171,9 @@ def generate():
     if home.count("@@PROMPT@@") != 1:
         raise ValueError("expected one prompt placeholder in site/index.html")
     home = home.replace("@@PROMPT@@", html.escape(prompt))
+    for name, md in guides.items():
+        home = home.replace(f'href="{name}.html"', f'href="{name}.html?v={guide_digest(md)[-8:]}"')
     add("index.html", home)
-    start = read("site/start.md").replace(GUIDES[1], "skills.html")
-    start += "\n" + core.removeprefix("# Unloop\n").lstrip()
-    guides = {"start": start, "skills": skills_guide(deep)}
     for name, md in guides.items():
         title = "Instructions" if name == "start" else "Skills"
         add(name + ".html", article(title, md, home, guide=name))

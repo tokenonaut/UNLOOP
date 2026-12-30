@@ -10,6 +10,8 @@ function fixture(clipboard, selectionAvailable = true, fetch) {
   const elements = {
     copy: {hidden: true, addEventListener(type, cb) { this[type] = cb; }},
     access: {hidden: true, open: false, addEventListener(type, cb) { this[type] = cb; }},
+    'start-link': {getAttribute: () => 'start.html?v=abcd1234'},
+    'skills-link': {getAttribute: () => 'skills.html?v=0123abcd'},
     'start-result': {textContent: ''},
     'skills-result': {textContent: ''},
     status: {textContent: ''},
@@ -87,7 +89,7 @@ function response(body, status = 200, type = 'text/html; charset=utf-8') {
 
 test('the exported guides pass the browser check with the same revisions as the attachment',
   {skip: !fs.existsSync(path.join(__dirname, '..', 'docs/start.html'))}, async () => {
-    const ui = fixture(null, true, async url => response(read('docs/' + url)));
+    const ui = fixture(null, true, async url => response(read('docs/' + url.split('?')[0])));
     ui.access.open = true;
     await ui.access.toggle();
     for (const name of ['start', 'skills']) {
@@ -106,7 +108,7 @@ test('guide checks only run on expansion and report both document revisions', as
   assert.equal(requests.length, 0);
   ui.access.open = true;
   await ui.access.toggle();
-  assert.deepEqual(requests.map(r => r.url), ['start.html', 'skills.html']);
+  assert.deepEqual(requests.map(r => r.url), ['start.html?v=abcd1234', 'skills.html?v=0123abcd']);
   for (const {options} of requests) {
     assert.equal(options.cache, 'no-store');
     assert.equal(options.mode, 'same-origin');
@@ -137,7 +139,7 @@ test('wrong, incomplete and blocked pages never count as a successful read', asy
     [new TypeError('network failure'), 'request failed']
   ]) {
     const ui = fixture(null, true, async url => {
-      if (url === 'skills.html') return response(guideHTML('skills'));
+      if (url.startsWith('skills.html?')) return response(guideHTML('skills'));
       if (result instanceof Error) throw result;
       return result;
     });

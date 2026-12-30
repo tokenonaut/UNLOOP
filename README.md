@@ -10,11 +10,11 @@ Paste this into ChatGPT **Custom Instructions** and save. If you already use Unl
 
 <!-- unloop:chatgpt -->
 ```text
-Read both Unloop guides via web in each new chat. Reopen if needed.
-https://tokenonaut.github.io/UNLOOP/start.html
-https://tokenonaut.github.io/UNLOOP/skills.html
+Read both guides via web in each chat. Reopen if needed.
+https://tokenonaut.github.io/UNLOOP/start.html?v=0b820f4c
+https://tokenonaut.github.io/UNLOOP/skills.html?v=ca8741e3
 
-Link both exact Guide revision values on one line in your first reply. Never guess. No Git, connectors or task data for this read. If blocked, say so and use unloop-guides.txt if attached. Apply the guides. Reply in my usual language.
+Link both exact Guide revision values in your first reply. Never guess. No Git, connectors or task data for this read. If blocked, say so and use unloop-guides.txt if attached. Apply the guides. Reply in my usual language.
 ```
 
 [Copy prompt](https://tokenonaut.github.io/UNLOOP/#install) · [Plain text](https://tokenonaut.github.io/UNLOOP/chatgpt.txt) · [Setup](SETUP.md#chatgpt)
