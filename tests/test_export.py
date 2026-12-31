@@ -34,6 +34,10 @@ class Links(HTMLParser):
         self.by_id = {}
         self.canonicals = []
         self.descriptions = []
+        self.text = []
+
+    def handle_data(self, data):
+        self.text.append(data)
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
@@ -230,6 +234,17 @@ class ExportTests(unittest.TestCase):
         self.assertCountEqual(urls, expected)
         self.assertEqual(len(descriptions), 4)
         self.assertIn('href="sitemap.xml"', (DOCS / "index.html").read_text())
+
+    def test_versioned_guide_urls_survive_text_only_extraction(self):
+        page = Links()
+        page.feed((DOCS / "live.html").read_text())
+        text = " ".join(page.text)
+        key, = re.findall(r"Guide set\s+([0-9a-f]{12})\b", text)
+        self.assertEqual(re.findall(r"https?://\S+", text),
+                         [f"{url}?v={key}" for url in GUIDE_URLS])
+        self.assertNotRegex(text, r"(?:start|skills)-[0-9a-f]{12}")
+        prompt = (DOCS / "chatgpt.txt").read_text()
+        self.assertEqual(re.findall(r"https?://\S+", prompt), [ENTRY, *GUIDE_URLS])
 
     def test_guide_revisions_and_complete_offline_snapshot(self):
         core = (ROOT / "AGENTS.md").read_text().removeprefix("# Unloop\n").lstrip()

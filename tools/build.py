@@ -165,7 +165,9 @@ def generate():
     set_id = guide_digest(start + "\0" + guides["skills"])[:12]
     live = read("site/live.md")
     for url in GUIDES:
-        live = live.replace(url, url.removeprefix(PAGES) + "?v=" + set_id)
+        # Keep relative links for offline copies and expose the URL to text-only readers.
+        target = url.removeprefix(PAGES) + "?v=" + set_id
+        live = live.replace(f"]({url})", f"]({target}) `{PAGES}{target}`")
     add("live.html", article("Current guides", live, home, guide="live", set_id=set_id))
     for name, md in guides.items():
         title = "Instructions" if name == "start" else "Skills"
