@@ -69,3 +69,38 @@ Inspect the site at [localhost](http://127.0.0.1:8000/). Review the generated fi
 | `SHA256SUMS` | Digests of the exported files other than the manifest itself |
 
 The kit contains the project source and instructions to rebuild the site. It excludes generated HTML and the nested kit to prevent recursive archives. The portable text files and data also ship in the kit. Publishing is separate from the build. Repeat release verification in clean clones with both `core.autocrlf=false` and `core.autocrlf=true`. The repository pins text to LF and preserves binary archives.
+
+## Release checks for ordinary ChatGPT
+
+Keep three verdicts. A green Checks workflow covers only the first one.
+Never merge, publish or change account settings just to run these checks.
+For an unpublished candidate, report the deployed baseline separately and leave candidate live checks pending.
+
+1. **Repository.** Pin the source commit. Rebuild and run the local checks above, including the manifest. Compare the prompt and all aliases byte for byte with the previous approved export. Check the entire Pages branch tree against the approved export independently.
+2. **Public Pages.** After an authorized deployment, record the UTC start of the observation window. Check HTTP 200 and rendered content for the permanent index, its two exact links and both bare guides. Check the heading, last section, set, revision and complete visible index URLs. Save the browser evidence. The homepage check covers the index and linked pair only. Record public manifest verification separately if available.
+3. **Ordinary ChatGPT.** Use two independent new signed-in chats with the existing saved instruction and native web search. Verify the saved setup without editing it. Use different visible models and speed settings for this matrix. Give the first chat only a simple task such as adding 19 and 23. Give the second only a synthetic comparison of stale A/A and mixed A/B against B/B, including retry decisions. Expect 42 and a distinction between the two states with a coherent recheck. Keep URLs, instructions, revisions, other chats, attachments, task metadata and reference material out of these prompts. Observe the first response and web activity before any follow-up. Save separate evidence for the index and both linked reads. Compare with the pinned export **after** collecting the blind answers. Have an independent reviewer check the raw observations, provenance and task answers.
+
+A guest or pasted instruction tests another path. A browser, GitHub, a snippet, an offline file, an agent handoff or a previous chat cannot establish ordinary ChatGPT web access. A matching set alone cannot establish freshness. The index text can change without rotating the guide set. A fallback-only read is useful diagnostic evidence but does not exercise the versioned links. Require one unambiguous linked pair in the first answer. A stale pair followed by a correction in the same answer fails. Report any observed stale retrieval even if a single retry succeeds.
+
+### Private evidence records
+
+Keep redacted JSON Lines and original observations in an approved private location outside the export. Never commit chat IDs, transcripts, account data or logs. Use opaque session aliases. Run the offline checker from the reviewed checkout. Use the actual observation start after deployment for both commands, never an old window chosen to admit stale records.
+
+```bash
+python3 tools/guide_gate.py pages .runs/pages.jsonl --since "$WINDOW_START"
+python3 tools/guide_gate.py chat .runs/chat.jsonl --since "$WINDOW_START"
+```
+
+The checker validates records, cannot authenticate them and never starts a chat or fetches a page. Archive its JSON output alongside the inputs. A PASS requires independent evidence review as well. The synthetic examples in `tests/test_guide_gate.py` illustrate the schema and cannot count as live evidence.
+
+- Each line has `channel`, timezone-aware ISO 8601 `at`, `result`, and `evidence` identifying the original observation. Use PASS, FAIL or UNAVAILABLE. Keep the attempted URLs, model and speed (or unknown), version if observed and exact reason even on failure. If evidence is unavailable, do not fill missing values from another channel.
+- For PASS, add `manifest` (SHA-256 of the reviewed docs/SHA256SUMS file, assigned by the reviewer) and a `pages` object keyed by `live`, `start`, `skills`. Each entry records `url`, `set` and a distinct session-specific `source` locator for the actual read. Include the observed visible URL lines in `live.text`, plus `revision` on each guide. Preserve the exact version query in the read URLs.
+- One `pages-http-dom` record also has `start_bare` and `skills_bare` in `pages`. Each of the five entries needs numeric `http` and boolean `dom`.
+- Two `chatgpt-web-search` records need `case` (simple or complex), `session`, `model`, `speed`, `activity` (independent web trace locator), `saved_evidence` (private verification locator) and `first_reply` (rendered answer transcribed as Markdown with exact revision labels). Preserve all revision mentions. Normalize only client-added tracking parameters in the transcription and keep the original evidence. Attest `ordinary`, `new_chat`, `saved`, `blind`, `web_only` and `task_ok` as booleans. Missing web traces, inaccessible pages or unavailable profiles leave the corresponding check UNAVAILABLE.
+- Exit 0 means the supplied records pass this layer. Exit 1 means failure or malformed evidence. Exit 2 means unavailable observations or insufficient runs. Only three independently reviewed passes for the same deployment close the regression.
+
+For a separate inheritance check, give an isolated worker synthetic rules and a revision explicitly. Reverse one rule in a second revision and recheck both fixtures. Confirm obsolete results are discarded. Keep this evidence separate from live retrieval.
+
+### Existing maintenance task only
+
+Apply these criteria only to an identified Unloop task. Preserve its ID, cadence, timezone and triggers. If no unique task is found, record the gap and do not schedule anything. Require all three checks and independent review for each release claim. On a missing or mixed set, reread the entire index and pair once. Stop on access restrictions. For transient failures, retain the first failure and defer further live probes by one, two, then four existing intervals (cap at four). Reset after verified recovery. Keep the underlying schedule and offline checks unchanged. Report the last verified deployment, failures, next eligible probe and remaining blocker. Keep unverified changes in a draft.
