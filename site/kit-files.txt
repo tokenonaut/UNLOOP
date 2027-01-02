@@ -9,6 +9,7 @@ AGENTS.md
 CHANGELOG.md
 MAINTAINING.md
 README.md
+ROUTING.md
 SETUP.md
 docs/AGENTS.md
 docs/chatgpt.txt
@@ -47,6 +48,8 @@ research/model-evidence.csv
 research/orchestration.md
 research/sources.csv
 site/app.js
+site/chatgpt.md
+site/dots.md
 site/index.html
 site/kit-files.txt
 site/lab.md
@@ -63,9 +66,11 @@ tests/test_install.py
 tests/test_pairs.py
 tests/test_replay.py
 tests/test_review.py
+tests/test_routes.py
 tests/test_scenarios.py
 tests/test_specialists.py
 tools/build.py
+tools/flows.py
 tools/guide_gate.py
 tools/install.py
 tools/review.py

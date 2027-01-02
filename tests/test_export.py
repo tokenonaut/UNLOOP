@@ -112,7 +112,7 @@ class SourceTests(unittest.TestCase):
                 after = simulate(source)
                 self.assertNotIn("README.md", after)
                 for path in before:
-                    if path.startswith("docs/chatgpt"):
+                    if path.startswith("docs/chatgpt") and path.endswith(".txt"):
                         self.assertEqual(after[path], prompt)
                 self.assertIn(html.escape(prompt.decode()).encode(), after["docs/index.html"])
                 with zipfile.ZipFile(io.BytesIO(after["docs/unloop-kit.zip"])) as kit:
@@ -250,7 +250,12 @@ class ExportTests(unittest.TestCase):
         core = (ROOT / "AGENTS.md").read_text().removeprefix("# Unloop\n").lstrip()
         start = (ROOT / "site/start.md").read_text().replace(GUIDE_URLS[1], "skills.html")
         start = start.replace(ENTRY, "live.html") + "\n" + core
-        skills = skills_guide((DOCS / "unloop.txt").read_text())
+        deep = (DOCS / "unloop.txt").read_text()
+        modules = {"dots": (ROOT / "site/dots.md").read_text(),
+                   "chatgpt": (ROOT / "site/chatgpt.md").read_text(),
+                   "codex": build.split_skill(deep)[1]}
+        start = start.replace("@@MODULES@@", build.directory(modules))
+        skills = skills_guide(deep)
         prompt = (DOCS / "chatgpt.txt").read_text()
         self.assertIn(ENTRY, prompt.splitlines())
         self.assertIn("both exact Guide revision values", prompt)
@@ -276,7 +281,7 @@ class ExportTests(unittest.TestCase):
             self.assertEqual(markup.count("Guide revision"), 1)
             self.assertNotIn(token, prompt)
             self.assertNotIn(token, (DOCS / "index.html").read_text())
-            text = source.replace("](skills.html)", f"]({GUIDE_URLS[1]})")
+            text = source.replace("?v=GUIDE_SET", "?v=" + key).replace("](skills.html)", f"]({GUIDE_URLS[1]})")
             text = text.replace("](start.html)", f"]({GUIDE_URLS[0]})")
             text = text.replace("](live.html)", f"]({ENTRY})")
             self.assertIn(text.rstrip() + "\n\nGuide revision " + token, snapshot)
