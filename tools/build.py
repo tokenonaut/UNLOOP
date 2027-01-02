@@ -5,6 +5,7 @@ import csv
 import hashlib
 import html
 import io
+import json
 import re
 import subprocess
 import zipfile
@@ -12,8 +13,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 if __package__:
+    from .flows import MODULES, address
     from .roles import NAMES as ROLES, SKILL_FILE, compile_roles, role_file
 else:
+    from flows import MODULES, address
     from roles import NAMES as ROLES, SKILL_FILE, compile_roles, role_file
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +24,13 @@ SKILL = SKILL_FILE.as_posix()
 PAGES = "https://tokenonaut.github.io/UNLOOP/"
 LIVE = PAGES + "live.html"
 GUIDES = [PAGES + "start.html", PAGES + "skills.html"]
+CONTRACTS = {
+    "dots": "A persistent task with a native Activity surface",
+    "chatgpt": "An ordinary conversation with native source inspection",
+    "codex": "A project worktree with its native command runner",
+}
 GUIDE_DESCRIPTIONS = {
+    **CONTRACTS,
     "live": "Open the current Unloop instructions and orchestration skill together in each new chat.",
     "start": "Choose the user's language, test competing explanations and verify the outcome with Unloop.",
     "skills": "Use the Unloop orchestration skill to delegate, recover and verify with mapper, challenger and verifier briefs.",
@@ -51,8 +60,23 @@ def chatgpt_prompt(markdown):
     return prompt
 
 
+def split_skill(playbook):
+    begin, end = "### Project execution in Codex", "## 2. Choose a work structure"
+    if playbook.count(begin) != 1 or playbook.count(end) != 1:
+        raise ValueError("ambiguous Codex module")
+    before, tail = playbook.split(begin)
+    module, after = tail.split(end)
+    return before + end + after, "# Project execution in Codex" + module.rstrip() + "\n"
+
+
+def directory(modules):
+    return "\n".join(f"- {CONTRACTS[name]} — `{PAGES}{name}.html?v=GUIDE_SET` "
+                     f"(`{revision(name, modules[name])}`)" for name in MODULES)
+
+
 def skills_guide(playbook):
     """Publish the actual skill and all three role briefs without additional lookups."""
+    playbook, _ = split_skill(playbook)
     heading, body = playbook.split("\n", 1)
     links = " · ".join(f"[{role.removeprefix('unloop_').title()}](#{role})" for role in ROLES)
     sections = [heading, "[Instructions](start.html) · [Current guide index](live.html) · "
@@ -118,8 +142,11 @@ def article(title, md, home, *, guide=None, set_id=None):
         head = re.sub(r'<meta name="description" content="[^"]*">',
                       f'<meta name="description" content="{html.escape(GUIDE_DESCRIPTIONS[guide])}">', head)
         fragment += f'<p class="note">Guide set <code>{set_id}</code></p>\n'
+        if guide == "start":
+            fragment = fragment.replace("?v=GUIDE_SET", "?v=" + set_id)
         if guide != "live":
-            fragment += f'<p class="note">Guide revision <code>{revision(guide, md)}</code></p>\n'
+            label = "Module" if guide in MODULES else "Guide"
+            fragment += f'<p class="note">{label} revision <code>{revision(guide, md)}</code></p>\n'
         return (head + '<main id="main" class="wrap"><article class="article">' + fragment
                 + "</article></main>\n</body></html>\n")
     head = head.replace('href="#install"', 'href="index.html#install"')
@@ -144,6 +171,11 @@ def generate():
     for name, config in compile_roles(deep).items():
         data[role_file(name).as_posix()] = config.encode("utf-8")
     start = read("site/start.md").replace(GUIDES[1], "skills.html").replace(LIVE, "live.html")
+    modules = {"dots": read("site/dots.md"), "chatgpt": read("site/chatgpt.md"),
+               "codex": split_skill(deep)[1]}
+    if start.count("@@MODULES@@") != 1:
+        raise ValueError("expected one module directory")
+    start = start.replace("@@MODULES@@", directory(modules))
     start += "\n" + core.removeprefix("# Unloop\n").lstrip()
     guides = {"start": start, "skills": skills_guide(deep)}
     prompt = chatgpt_prompt(read("README.md"))
@@ -172,12 +204,25 @@ def generate():
     for name, md in guides.items():
         title = "Instructions" if name == "start" else "Skills"
         add(name + ".html", article(title, md, home, guide=name, set_id=set_id))
+    for name, md in modules.items():
+        add(name + ".html", article(name.title(), md, home, guide=name, set_id=set_id))
+    manifest = {"schema": 1, "set": set_id, "pages": {}}
+    for name, md in {"live": live, **guides, **modules}.items():
+        raw = data[f"docs/{name}.html"]
+        entry = {"url": address(name, set_id), "sha256": hashlib.sha256(raw).hexdigest()}
+        if name != "live":
+            entry["revision"] = revision(name, md)
+        manifest["pages"][name] = entry
+    add("flows.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     # Keep one portable snapshot in sync with the two live articles, including their revisions.
     snapshot = "\n\n".join(f"{md.rstrip()}\n\nGuide revision {revision(name, md)}"
                            for name, md in guides.items())
     for filename in ("live.html", "start.html", "skills.html"):
         snapshot = snapshot.replace(f"]({filename})", f"]({PAGES}{filename})")
-    add("unloop-guides.txt", snapshot + "\n")
+    snapshot = snapshot.replace("?v=GUIDE_SET", "?v=" + set_id)
+    for name, md in modules.items():
+        snapshot += f"\n\n{md.rstrip()}\n\nModule revision {revision(name, md)}"
+    add("unloop-guides.txt", snapshot + f"\n\nGuide set {set_id}\n")
     report = read("site/summary.md")
     for path in PAPERS:
         report += "\n---\n\n" + re.sub(r"^(#+) ", r"#\1 ", read(path), flags=re.M)

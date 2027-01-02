@@ -1,0 +1,35 @@
+{
+  "pages": {
+    "chatgpt": {
+      "revision": "chatgpt-8b6c1b373b65",
+      "sha256": "ac6677fe6549dd0edcfe48c4001b5adbca231786b0e430f3c0634fe8d5a79760",
+      "url": "https://tokenonaut.github.io/UNLOOP/chatgpt.html?v=9e83e10fc960"
+    },
+    "codex": {
+      "revision": "codex-b85b96782609",
+      "sha256": "07167ba2d6aa76aebbe8dd2579e28c1ac7277b47f33a9b084cc614d1bdb17a50",
+      "url": "https://tokenonaut.github.io/UNLOOP/codex.html?v=9e83e10fc960"
+    },
+    "dots": {
+      "revision": "dots-e6d673b5725a",
+      "sha256": "bea00313961554e71ade7f8059d7bee51de03ca83b4f692672b2901c2ad23b79",
+      "url": "https://tokenonaut.github.io/UNLOOP/dots.html?v=9e83e10fc960"
+    },
+    "live": {
+      "sha256": "dfb418ead032eac700ba0267b42fc82ae1f58b8b875a5d72b56169a9b55e5d19",
+      "url": "https://tokenonaut.github.io/UNLOOP/live.html"
+    },
+    "skills": {
+      "revision": "skills-3458d3710279",
+      "sha256": "174355b1d11d64ad31a3fd5d1181271366f9ad0be43309916120c51f3bb66697",
+      "url": "https://tokenonaut.github.io/UNLOOP/skills.html?v=9e83e10fc960"
+    },
+    "start": {
+      "revision": "start-9e5569a6e3cb",
+      "sha256": "cb338f6adf3d74099c9b4f1ab20825089222903b4f77fbb70ef52ec7b4b2b007",
+      "url": "https://tokenonaut.github.io/UNLOOP/start.html?v=9e83e10fc960"
+    }
+  },
+  "schema": 1,
+  "set": "9e83e10fc960"
+}
